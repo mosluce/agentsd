@@ -1,0 +1,16 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("skills-delete-title") }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shell.tr.t("skills-delete-title") }}</h1></div></div>
+<section class="card narrow">
+<p>{{ shell.tr.t2("skills-delete-intro", "name", name, "agent", agent_name) }}</p>
+<dl class="kv">
+  <dt>{{ shell.tr.t("skills-field-name") }}</dt><dd>{{ name }}</dd>
+  <dt>{{ shell.tr.t("skills-field-description") }}</dt><dd>{{ description }}</dd>
+</dl>
+<p class="muted">{{ shell.tr.t("skills-delete-hint") }}</p>
+<form method="post" action="{{ ws_url }}/agents/{{ slug }}/skills/{{ id }}/delete" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+  <div class="btn-row"><button class="btn btn--danger" type="submit">{{ shell.tr.t("skills-delete-submit") }}</button><a class="btn btn--ghost" href="{{ ws_url }}/agents/{{ slug }}/skills">{{ shell.tr.t("common-cancel") }}</a></div>
+</form>
+</section>
+{% endblock %}

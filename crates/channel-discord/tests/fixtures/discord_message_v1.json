@@ -1,0 +1,23 @@
+{
+  "guild_id": "1100000000000000001",
+  "channel_id": "1200000000000000002",
+  "message_id": "1300000000000000003",
+  "author_id": "1400000000000000004",
+  "author_display_name": "Alice",
+  "author_is_bot": false,
+  "bot_user_id": "1500000000000000005",
+  "mentions_bot": true,
+  "text": "summarize the thread",
+  "attachments": [
+    {
+      "filename": "report.pdf",
+      "url": "https://cdn.discordapp.com/attachments/1/2/report.pdf",
+      "size": 2048
+    }
+  ],
+  "placement": {
+    "type": "thread",
+    "parent_id": "1600000000000000006",
+    "created_by_bot": true
+  }
+}

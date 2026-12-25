@@ -1,0 +1,42 @@
+schema: spec-driven
+
+context: |
+  Artifacts 以繁體中文撰寫，技術術語保留英文
+  託管的多租戶 Agents SaaS（由專案擁有者經營）；租戶是最上層的隔離單位，租戶之下有多個 Agent
+  租戶之間、Agent 之間必須隔離：資料、工作目錄、對話、連接器憑證、排程、用量
+  Agent 核心是平台自建的 tool loop（不使用 Claude Code / Codex CLI）；模型費用由平台支付，provider 為 AWS Bedrock 或 Anthropic API Key，之後支援租戶 BYOK
+  模型憑證與平台祕密不得進入執行工具的 sandbox；工具執行在 gVisor（runsc）container 中
+  每次模型呼叫都要計量並歸屬到租戶與 Agent
+  後端技術棧：Rust
+  Channel / Connector / Model provider 必須是可插拔 adapter（未來加 LINE、Messenger、Slack、GitHub）
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

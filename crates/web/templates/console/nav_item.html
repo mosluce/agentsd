@@ -1,0 +1,5 @@
+<li><a href="{{ item.href }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}
+  {%- if let Some(p) = item.progress %}<span class="nav-extra badge badge--info badge--plain">{{ p }}</span>{% endif %}
+  {%- if let Some((tone, label)) = item.dot %}<span class="nav-extra tone-{{ tone }}"><span class="dot" aria-hidden="true"></span><span class="visually-hidden">{{ label }}</span></span>{% endif %}
+  {%- if item.alert %}<span class="nav-extra tone-danger"><span aria-hidden="true">!</span><span class="visually-hidden">{{ shell.tr.t("alert-quota-exhausted-title") }}</span></span>{% endif -%}
+</a></li>

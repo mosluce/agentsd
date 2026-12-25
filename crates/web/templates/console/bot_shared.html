@@ -1,0 +1,34 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("bot-title") }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shell.tr.t("bot-title") }}</h1><p>{{ shell.tr.t("bot-shared-intro") }}</p></div></div>
+{%- include "console/errors.html" %}
+<section class="card" aria-labelledby="bot-h" style="margin-bottom:var(--space-5)">
+  <div class="card-title"><div class="identity"><span class="avatar" aria-hidden="true">{{ initials }}</span><div><h2 id="bot-h" style="margin:0">{{ shell.product }}</h2><span class="muted small">{{ shell.tr.t("bot-shared-badge") }}</span></div></div>
+  <span class="status status--{{ badge.status_class() }}">{{ badge.label }}</span></div>
+  <dl class="kv">
+    <dt>{{ shell.tr.t("bot-mode-label") }}</dt><dd>{{ shell.tr.t("bot-mode-shared") }}</dd>
+    <dt>{{ shell.tr.t("bot-shared-connection") }}</dt><dd><span class="status status--{{ connection.status_class() }}">{{ connection.label }}</span></dd>
+    <dt>{{ shell.tr.t("bot-last-connected") }}</dt><dd>{% if let Some(at) = last_connected %}{{ at }}{% else %}{{ shell.tr.t("common-never") }}{% endif %}</dd>
+  </dl>
+</section>
+<section class="card" aria-labelledby="shared-servers-h" style="margin-bottom:var(--space-5)">
+  <h2 id="shared-servers-h">{{ shell.tr.t("servers-claimed-title") }}</h2>
+  {%- if claims.is_empty() %}
+  <p class="muted">{{ shell.tr.t("servers-claimed-empty-body") }}</p>
+  {%- else %}
+  <ul>
+    {%- for (id, name) in claims %}<li><strong>{{ name }}</strong> <span class="mono small muted">{{ id }}</span></li>{% endfor %}
+  </ul>
+  {%- endif %}
+  <p class="btn-row">
+    {%- if !capacity_full %}<a class="btn btn--primary btn--small" href="{{ ws_url }}/discord/install">{{ shell.tr.t("servers-install-button") }}</a>{% endif %}
+    <a class="btn btn--small" href="{{ ws_url }}/servers">{{ shell.tr.t("nav-servers") }}</a></p>
+</section>
+<details class="disclosure" id="own-bot"{% if !errors.is_empty() || capacity_full %} open{% endif %}><summary>{{ shell.tr.t("bot-shared-own-title") }}</summary><div class="disclosure-body">
+  <p>{{ shell.tr.t("bot-shared-own-body") }}</p>
+  <ul><li>{{ shell.tr.t("bot-shared-own-consequence-1") }}</li><li>{{ shell.tr.t("bot-shared-own-consequence-2") }}</li></ul>
+  <p><a href="{{ ws_url }}/setup?mode=own">{{ shell.tr.t("bot-shared-own-guide") }}</a></p>
+  {%- include "console/token_form.html" %}
+</div></details>
+{% endblock %}

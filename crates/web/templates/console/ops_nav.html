@@ -1,0 +1,5 @@
+<h1>{{ shell.tr.t("ops-title") }}</h1>
+<nav class="ops-tabs" aria-label="{{ shell.tr.t("ops-title") }}">
+  <a href="/console/ops"{% if tab == "tenants" %} aria-current="page"{% endif %} data-ops-tab="tenants">{{ shell.tr.t("ops-tab-tenants") }}</a>
+  <a href="/console/ops/invites"{% if tab == "invites" %} aria-current="page"{% endif %} data-ops-tab="invites">{{ shell.tr.t("ops-tab-invites") }}</a>
+</nav>

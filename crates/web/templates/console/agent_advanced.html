@@ -1,0 +1,51 @@
+{% extends "console/base.html" %}
+{% block title %}{{ head.name }}{% endblock %}
+{% block content %}
+{%- include "console/agent_head.html" %}
+{%- let cpus_error = errors.get("cpus") %}
+{%- let memory_error = errors.get("memory_mb") %}
+{%- let pids_error = errors.get("pids") %}
+{%- let progress_error = errors.get("progress_display") %}
+<form method="post" action="{{ action }}" novalidate class="rows-form"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><input type="hidden" name="section" value="advanced">
+<div class="row{% if cpus_error.is_some() || memory_error.is_some() || pids_error.is_some() %} field--error{% endif %}">
+  <div><span class="row-label">{{ shell.tr.t("agents-field-resources") }} <span class="opt">({{ shell.tr.t("common-optional") }})</span></span><p class="row-hint">{{ shell.tr.t("agents-field-resources-hint") }}</p></div>
+  <div class="row-control"><div class="res-grid">
+    <div><label for="cpus">{{ shell.tr.t("agents-field-cpus") }}</label>
+    {%- if let Some(m) = cpus_error %}<p class="field-error" id="cpus-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+    <input class="input num" id="cpus" name="cpus" inputmode="decimal" placeholder="{{ cpus_default }}" value="{{ v.cpus }}"{% if cpus_error.is_some() %} aria-invalid="true" aria-describedby="cpus-hint cpus-error"{% else %} aria-describedby="cpus-hint"{% endif %}>
+    <small id="cpus-hint">{{ cpus_hint }}</small></div>
+    <div><label for="memory_mb">{{ shell.tr.t("agents-field-memory") }}</label>
+    {%- if let Some(m) = memory_error %}<p class="field-error" id="memory_mb-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+    <input class="input num" id="memory_mb" name="memory_mb" inputmode="numeric" placeholder="{{ memory_default }}" value="{{ v.memory_mb }}"{% if memory_error.is_some() %} aria-invalid="true" aria-describedby="memory_mb-hint memory_mb-error"{% else %} aria-describedby="memory_mb-hint"{% endif %}>
+    <small id="memory_mb-hint">{{ memory_hint }}</small></div>
+    <div><label for="pids">{{ shell.tr.t("agents-field-pids") }}</label>
+    {%- if let Some(m) = pids_error %}<p class="field-error" id="pids-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+    <input class="input num" id="pids" name="pids" inputmode="numeric" placeholder="{{ pids_default }}" value="{{ v.pids }}"{% if pids_error.is_some() %} aria-invalid="true" aria-describedby="pids-hint pids-error"{% else %} aria-describedby="pids-hint"{% endif %}>
+    <small id="pids-hint">{{ pids_hint }}</small></div>
+  </div></div>
+</div>
+<div class="row{% if progress_error.is_some() %} field--error{% endif %}">
+  <div><span class="row-label" id="progress-label">{{ shell.tr.t("agents-field-progress") }}</span><p class="row-hint" id="progress-hint">{{ shell.tr.t("agents-field-progress-hint") }}</p></div>
+  <div class="row-control">
+  {%- if let Some(m) = progress_error %}<p class="field-error" id="progress-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+  <div class="pick" id="progress_display" role="radiogroup" aria-labelledby="progress-label"{% if progress_error.is_some() %} aria-describedby="progress-hint progress-error"{% else %} aria-describedby="progress-hint"{% endif %}>
+  {%- for e in progress %}<label><input type="radio" name="progress_display" value="{{ e.value }}"{% if e.checked %} checked{% endif %}>{{ e.title }}</label>{% endfor -%}
+  </div>
+  <dl class="pick-hints">
+  {%- for e in progress %}<dt>{{ e.title }}</dt><dd>{{ e.hint }}</dd>{% endfor -%}
+  </dl></div>
+</div>
+<div class="savebar"><span class="muted">{{ shell.tr.t("agents-save-section-note") }}</span><a class="btn" href="{{ ws_url }}/agents">{{ shell.tr.t("common-cancel") }}</a><button class="btn btn--primary" type="submit">{{ shell.tr.t("agents-save-advanced") }}</button></div>
+</form>
+<section class="danger" aria-labelledby="danger-h">
+  <h2 id="danger-h">{{ shell.tr.t("agents-danger-title") }}</h2>
+  {%- if head.disabled %}
+  <div class="danger-item"><div><strong>{{ shell.tr.t("agents-danger-enable-title") }}</strong><p>{{ shell.tr.t("agents-danger-enable-hint") }}</p></div>
+  <form method="post" action="{{ ws_url }}/agents/{{ head.slug }}/enable" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><input type="hidden" name="back" value="advanced"><button class="btn" type="submit">{{ shell.tr.t("agents-enable") }}</button></form></div>
+  {%- else %}
+  <div class="danger-item"><div><strong>{{ shell.tr.t("agents-danger-disable-title") }}</strong><p>{{ shell.tr.t("agents-danger-disable-hint") }}</p></div>
+  <form method="post" action="{{ ws_url }}/agents/{{ head.slug }}/disable" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><input type="hidden" name="back" value="advanced"><button class="btn" type="submit">{{ shell.tr.t("agents-disable") }}</button></form></div>
+  {%- endif %}
+  <div class="danger-item"><div><strong>{{ shell.tr.t("agents-delete-link") }}</strong><p>{{ shell.tr.t("agents-danger-delete-hint") }}</p></div><a class="btn btn--danger" href="{{ ws_url }}/agents/{{ head.slug }}/delete">{{ shell.tr.t("agents-delete-link") }}</a></div>
+</section>
+{% endblock %}

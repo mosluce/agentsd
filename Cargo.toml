@@ -1,0 +1,87 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.94"
+repository = "https://github.com/your-org/agents-hosting"
+
+[workspace.dependencies]
+# internal
+agents-core = { path = "crates/core" }
+agents-store = { path = "crates/store" }
+agents-sandbox = { path = "crates/sandbox" }
+agents-channel-discord = { path = "crates/channel-discord" }
+agents-channel-line = { path = "crates/channel-line" }
+agents-channel-console = { path = "crates/channel-console" }
+agents-connector-gdrive = { path = "crates/connector-gdrive" }
+agents-connector-gcal = { path = "crates/connector-gcal" }
+agents-connector-github = { path = "crates/connector-github" }
+agents-google-oauth = { path = "crates/google-oauth" }
+agents-scheduler = { path = "crates/scheduler" }
+agents-web = { path = "crates/web" }
+agents-model = { path = "crates/model" }
+agents-agent-loop = { path = "crates/agent-loop" }
+agents-tenancy = { path = "crates/tenancy" }
+agents-tool-image = { path = "crates/tool-image" }
+
+# external
+aes-gcm = "0.11.1"
+aws-config = { version = "1.13.0", default-features = false, features = ["behavior-version-latest", "rt-tokio", "credentials-process", "sso", "default-https-client"] }
+aws-credential-types = "1.3.1"
+aws-sigv4 = "1.6.4"
+bytes = "1.12.1"
+anyhow = "1.0.104"
+askama = "0.16.1"
+async-trait = "0.1.92"
+axum = "0.8.9"
+base64 = "0.23.1"
+bollard = "0.21.1"
+chrono = { version = "0.4.45", features = ["serde"] }
+chrono-tz = "0.10.4"
+clap = { version = "4.6.7", features = ["derive", "env"] }
+croner = "4.0.2"
+data-encoding = "2.11.1"
+fluent-templates = "0.15.1"
+futures = "0.3.34"
+http = "1.5.0"
+http-body-util = "0.1.5"
+hyper = { version = "1.12.0", features = ["server", "http1", "http2"] }
+hyper-util = { version = "0.1.21", features = ["server", "server-auto", "server-graceful", "service", "tokio", "http1", "http2"] }
+hmac = "0.13.0"
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "gif", "webp"] }
+poise = "0.7.1"
+pulldown-cmark = { version = "0.9.6", default-features = false }
+qrcode = { version = "0.15.0", default-features = false, features = ["std", "svg"] }
+rand = "0.10.3"
+ring = "0.17.14"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "json", "stream", "multipart"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+serenity = { version = "0.12.5", default-features = false, features = ["client", "gateway", "model", "cache", "rustls_backend"] }
+sha1 = "0.11.0"
+sha2 = "0.11.1"
+sqlx = { version = "0.9.0", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros", "chrono", "uuid"] }
+subtle = "2.6.1"
+tempfile = "3.27.0"
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["full"] }
+toml = "1.1.8"
+tower = { version = "0.5.3", features = ["util"] }
+tower-http = { version = "0.7.1", features = ["trace", "limit", "timeout"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "fmt"] }
+unic-langid = "0.9.6"
+unicode-normalization = "0.1.26"
+unicode-width = "0.2.3"
+url = { version = "2.5.9", features = ["serde"] }
+uuid = { version = "1.29.0", features = ["v4", "serde"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }

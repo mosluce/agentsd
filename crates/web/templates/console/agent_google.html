@@ -1,0 +1,132 @@
+{% extends "console/base.html" %}
+{% block title %}{{ head.name }}{% endblock %}
+{% block content %}
+{%- include "console/agent_head.html" %}
+{%- if let Some(r) = result %}
+<div class="alerts" id="google-result"><div class="alert alert--{{ r.tone }}" role="status"><span class="alert-icon" aria-hidden="true">{{ r.icon }}</span>
+<div class="alert-body"><p>{{ r.text }}</p></div></div></div>
+{%- endif %}
+<p class="muted">{{ shell.tr.t("agents-google-intro") }}</p>
+{%- if let Some(d) = drive %}
+<section class="panel" id="drive" aria-labelledby="drive-h" style="margin-bottom:var(--space-5)">
+<div class="panel-head"><h2 id="drive-h">{{ shell.tr.t("agents-google-drive-title") }}</h2>
+{%- if d.connected %}<span class="status status--ok">{{ shell.tr.t("agents-google-status-connected") }}</span>{% else %}<span class="status status--idle">{{ shell.tr.t("agents-google-status-not-connected") }}</span>{% endif %}</div>
+{%- if !d.connected %}
+<div class="panel-body"><p>{{ shell.tr.t("agents-google-drive-hint") }}</p>
+<form method="post" action="{{ action }}/drive/connect" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--primary" type="submit">{{ shell.tr.t("agents-google-drive-connect") }}</button></form></div>
+{%- else %}
+<div class="panel-body"><div class="btn-row">
+<form method="post" action="{{ action }}/drive/pick" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--primary" type="submit">{{ shell.tr.t("agents-google-drive-add") }}</button></form>
+</div></div>
+<div class="panel-body"><h3 id="drive-files-h">{{ shell.tr.t("agents-google-drive-files-title") }}</h3>
+{%- if d.total == 0 %}
+<p class="muted">{{ shell.tr.t("agents-google-drive-files-empty") }}</p>
+{%- else %}
+<p class="muted small">{{ shell.tr.t("agents-google-drive-remove-hint") }}</p>
+{%- endif %}
+<p class="muted small">{{ shell.tr.t("agents-google-drive-folder-hint") }}</p>
+{%- if d.total > 0 %}
+<form method="get" action="{{ action }}#drive" class="btn-row" id="drive-filter">
+<label for="drive-filter-q">{{ shell.tr.t("agents-google-drive-filter-name") }}</label>
+<input class="input" type="search" id="drive-filter-q" name="drive_q" maxlength="100" value="{{ d.q }}" style="width:auto">
+<label for="drive-filter-kind">{{ shell.tr.t("agents-google-drive-filter-kind") }}</label>
+<select class="select" id="drive-filter-kind" name="drive_kind" style="width:auto">{% for c in d.kinds %}<option value="{{ c.value }}"{% if c.selected %} selected{% endif %}>{{ c.label }}</option>{% endfor %}</select>
+<label for="drive-filter-sort">{{ shell.tr.t("agents-google-drive-filter-sort") }}</label>
+<select class="select" id="drive-filter-sort" name="drive_sort" style="width:auto">{% for c in d.sorts %}<option value="{{ c.value }}"{% if c.selected %} selected{% endif %}>{{ c.label }}</option>{% endfor %}</select>
+<button class="btn btn--small" type="submit">{{ shell.tr.t("agents-google-drive-filter-submit") }}</button>
+{%- if d.filtered %}<a class="btn btn--small btn--ghost" href="{{ d.clear_url }}">{{ shell.tr.t("agents-google-drive-filter-clear") }}</a>{% endif %}
+</form>
+<p class="muted small" id="drive-count" role="status">{{ d.summary }}</p>
+{%- if d.files.is_empty() %}
+<p class="muted" id="drive-no-match">{{ shell.tr.t("agents-google-drive-no-match") }} <a href="{{ d.clear_url }}">{{ shell.tr.t("agents-google-drive-filter-clear") }}</a></p>
+{%- endif %}
+{%- endif %}
+</div>
+{%- if !d.files.is_empty() %}
+<form method="post" action="{{ action }}/drive/remove" novalidate id="drive-files"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+{%- for (k, v) in d.hidden %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+<div class="table-wrap"><table class="table table--stack" aria-labelledby="drive-files-h">
+<thead><tr><th scope="col"><span class="visually-hidden">{{ shell.tr.t("agents-google-drive-col-select") }}</span></th><th scope="col">{{ shell.tr.t("agents-google-drive-col-name") }}</th><th scope="col">{{ shell.tr.t("agents-google-drive-col-kind") }}</th><th scope="col">{{ shell.tr.t("agents-google-drive-col-source") }}</th><th scope="col">{{ shell.tr.t("agents-google-drive-col-added") }}</th><th scope="col"><span class="visually-hidden">{{ shell.tr.t("agents-col-actions") }}</span></th></tr></thead>
+<tbody>
+{%- for f in d.files %}
+<tr>
+<td><input type="checkbox" name="file" value="{{ f.id }}" id="file-{{ loop.index }}" aria-label="{{ shell.tr.t1("agents-google-drive-select", "name", f.name) }}"></td>
+<th scope="row" class="col-wide"><label for="file-{{ loop.index }}">{{ f.name }}</label>{% if f.link_shared %} <span class="badge badge--info" data-shared="link">{{ shell.tr.t("agents-google-drive-shared-badge") }}</span>{% endif %}</th>
+<td data-label="{{ shell.tr.t("agents-google-drive-col-kind") }}">{{ f.kind }}</td>
+<td data-label="{{ shell.tr.t("agents-google-drive-col-source") }}">{{ f.source }}</td>
+<td data-label="{{ shell.tr.t("agents-google-drive-col-added") }}"><span class="num">{{ f.added }}</span></td>
+<td class="actions"><a class="btn btn--small btn--ghost" href="{{ f.open_url }}" target="_blank" rel="noopener noreferrer">{{ shell.tr.t("agents-google-drive-open") }}<span class="visually-hidden"> {{ shell.tr.t("common-opens-new-tab") }}</span></a></td>
+</tr>
+{%- endfor %}
+</tbody></table></div>
+<div class="panel-body"><button class="btn" type="submit">{{ shell.tr.t("agents-google-drive-remove") }}</button></div>
+</form>
+{%- if d.prev_url.is_some() || d.next_url.is_some() %}
+<div class="panel-body"><nav class="btn-row" aria-label="{{ shell.tr.t("agents-google-drive-pages") }}" id="drive-pages">
+{%- if let Some(h) = d.prev_url %}<a class="btn btn--small" rel="prev" href="{{ h }}">{{ shell.tr.t("agents-google-drive-page-prev") }}</a>{% endif %}
+<span class="muted small">{{ d.page_label }}</span>
+{%- if let Some(h) = d.next_url %}<a class="btn btn--small" rel="next" href="{{ h }}">{{ shell.tr.t("agents-google-drive-page-next") }}</a>{% endif %}
+</nav></div>
+{%- endif %}
+{%- endif %}
+<div class="panel-body"><p class="muted small">{{ shell.tr.t("agents-google-drive-disconnect-hint") }}</p>
+<form method="post" action="{{ action }}/drive/disconnect" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--danger btn--small" type="submit">{{ shell.tr.t("agents-google-drive-disconnect") }}</button></form></div>
+{%- endif %}
+<div class="panel-body" id="drive-link-sharing"><h3>{{ shell.tr.t("agents-google-drive-link-sharing-title") }}</h3>
+<form method="post" action="{{ action }}/drive/link-sharing" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+<label class="switch-row"><input type="checkbox" name="enabled" value="1"{% if d.link_sharing_default %} checked{% endif %}><div>{{ shell.tr.t("agents-google-drive-link-sharing-label") }}<span>{{ shell.tr.t("agents-google-drive-link-sharing-hint") }}</span></div></label>
+<div class="btn-row"><button class="btn btn--small" type="submit">{{ shell.tr.t("agents-google-drive-link-sharing-save") }}</button></div>
+</form></div>
+</section>
+{%- endif %}
+{%- if let Some(c) = calendar %}
+<section class="panel" id="calendar" aria-labelledby="calendar-h">
+<div class="panel-head"><h2 id="calendar-h">{{ shell.tr.t("agents-google-calendar-title") }}</h2>
+{%- if c.connected %}<span class="status status--ok">{{ shell.tr.t("agents-google-status-connected") }}</span>{% else %}<span class="status status--idle">{{ shell.tr.t("agents-google-status-not-connected") }}</span>{% endif %}</div>
+<div class="panel-body"><p>{{ shell.tr.t("agents-google-calendar-hint") }}</p>
+{%- if !c.connected %}
+<form method="post" action="{{ action }}/calendar/connect" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--primary" type="submit">{{ shell.tr.t("agents-google-calendar-connect") }}</button></form>
+{%- endif %}
+</div>
+<div class="panel-body"><h3 id="calendar-list-h">{{ shell.tr.t("agents-google-calendar-list-title") }}</h3>
+{%- if c.calendars.is_empty() %}
+<p class="muted">{{ shell.tr.t("agents-google-calendar-list-empty") }}</p>
+{%- else %}
+<p class="muted small">{{ shell.tr.t("agents-google-calendar-remove-hint") }}</p>
+{%- endif %}
+</div>
+{%- if !c.calendars.is_empty() %}
+<ul class="calendar-list" aria-labelledby="calendar-list-h">
+{%- for cal in c.calendars %}
+<li class="panel-body" id="calendar-{{ loop.index }}">
+<p class="calendar-head"><strong>{{ cal.recorded_name }}</strong>{% if cal.is_default %} <span class="badge badge--success">{{ shell.tr.t("agents-google-calendar-default") }}</span>{% endif %}</p>
+{%- if c.connected %}
+<form method="post" action="{{ action }}/calendar/{{ cal.path_id }}/rename" novalidate class="rows-form" id="calendar-rename-{{ loop.index }}"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+<div class="row{% if cal.error.is_some() %} field--error{% endif %}">
+  <div><label class="row-label" for="calendar-name-{{ loop.index }}">{{ shell.tr.t("agents-google-calendar-name") }}</label><p class="row-hint" id="calendar-name-hint-{{ loop.index }}">{{ shell.tr.n("agents-google-calendar-name-hint", "max", max_name) }}</p></div>
+  <div class="row-control">
+  {%- if let Some(m) = cal.error %}<p class="field-error" id="calendar-name-error-{{ loop.index }}">{{ m }}</p>{% endif %}
+  <input class="input" id="calendar-name-{{ loop.index }}" name="name" maxlength="{{ max_name }}" value="{{ cal.name }}"{% if cal.error.is_some() %} aria-invalid="true" aria-describedby="calendar-name-hint-{{ loop.index }} calendar-name-error-{{ loop.index }}"{% else %} aria-describedby="calendar-name-hint-{{ loop.index }}"{% endif %}></div>
+</div>
+</form>
+{%- endif %}
+<div class="btn-row">
+{%- if c.connected %}
+<button class="btn btn--small" type="submit" form="calendar-rename-{{ loop.index }}">{{ shell.tr.t("agents-google-calendar-save-name") }}<span class="visually-hidden"> {{ cal.recorded_name }}</span></button>
+{%- endif %}
+{%- if !cal.is_default %}
+<form method="post" action="{{ action }}/calendar/{{ cal.path_id }}/default" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--small" type="submit">{{ shell.tr.t("agents-google-calendar-set-default") }}<span class="visually-hidden"> {{ cal.recorded_name }}</span></button></form>
+{%- endif %}
+<form method="post" action="{{ action }}/calendar/{{ cal.path_id }}/remove" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--danger btn--small" type="submit">{{ shell.tr.t("agents-google-calendar-remove") }}<span class="visually-hidden"> {{ cal.recorded_name }}</span></button></form>
+</div>
+</li>
+{%- endfor %}
+</ul>
+{%- endif %}
+{%- if c.connected %}
+<div class="panel-body"><p class="muted small">{{ shell.tr.t("agents-google-calendar-disconnect-hint") }}</p>
+<form method="post" action="{{ action }}/calendar/disconnect" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--danger btn--small" type="submit">{{ shell.tr.t("agents-google-calendar-disconnect") }}</button></form></div>
+{%- endif %}
+</section>
+{%- endif %}
+{% endblock %}

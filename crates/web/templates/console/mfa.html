@@ -1,0 +1,20 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("mfa-title") }}{% endblock %}
+{% block center %}
+<div class="card stack" data-mfa-challenge>
+  <h1>{{ shell.tr.t("mfa-title") }}</h1>
+  {%- if let Some(e) = error %}
+  <div class="alert alert--danger" role="alert"><span class="alert-icon" aria-hidden="true">!</span>
+  <div class="alert-body"><p>{{ e }}</p></div></div>
+  {%- endif %}
+  <p>{{ shell.tr.t("mfa-intro") }}</p>
+  <form method="post" action="/console/2fa" novalidate class="stack"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    <label for="mfa-code">{{ shell.tr.t("mfa-code-label") }}</label>
+    <input class="input" id="mfa-code" name="code" type="text" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="32" required autofocus>
+    <button class="btn btn--primary" type="submit" style="width:100%">{{ shell.tr.t("mfa-submit") }}</button>
+  </form>
+  <p class="muted small">{{ shell.tr.t("mfa-recovery-hint") }}</p>
+  <form method="post" action="/console/logout"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    <button class="btn btn--small" type="submit" data-mfa-cancel>{{ shell.tr.t("mfa-cancel") }}</button></form>
+</div>
+{% endblock %}

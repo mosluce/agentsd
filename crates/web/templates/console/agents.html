@@ -1,0 +1,48 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("agents-title") }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shell.tr.t("agents-title") }}</h1>{% if total > 0 %}<p>{{ summary }}</p>{% endif %}</div>{% if total > 0 %}<a class="btn btn--primary" href="{{ ws_url }}/agents/new">{{ shell.tr.t("agents-new-button") }}</a>{% endif %}</div>
+{%- if total == 0 %}
+<section class="card narrow">
+  <h2>{{ shell.tr.t("agents-empty-title") }}</h2>
+  <p>{{ shell.tr.t("agents-empty-body") }}</p>
+  <p><a class="btn btn--primary" href="{{ ws_url }}/agents/new">{{ shell.tr.t("agents-empty-action") }}</a></p>
+</section>
+{%- else %}
+<section class="panel" aria-label="{{ shell.tr.t("agents-list-label") }}">
+  <div class="toolbar">
+    <nav class="seg" aria-label="{{ shell.tr.t("agents-filter-label") }}">
+      {%- for t in tabs %}<a href="{{ t.href }}"{% if t.current %} aria-current="true"{% endif %}>{{ t.label }} <span class="n">{{ t.count }}</span></a>{% endfor -%}
+    </nav>
+    <span class="hint">{{ shell.tr.t("agents-bind-hint") }} <code>/agent bind agent:&lt;ID&gt;</code></span>
+  </div>
+  {%- if rows.is_empty() %}
+  <div class="panel-body" id="filter-empty">
+    <p class="muted">{{ shell.tr.t("agents-filter-empty") }}</p>
+    <p><a href="{{ ws_url }}/agents">{{ shell.tr.t("agents-filter-show-all") }}</a></p>
+  </div>
+  {%- else %}
+  <div class="table-wrap"><table class="table table--stack">
+  <thead><tr><th scope="col">{{ shell.tr.t("agents-col-agent") }}</th><th scope="col">{{ shell.tr.t("agents-col-model") }}</th><th scope="col">{{ shell.tr.t("agents-col-network") }}</th><th scope="col">{{ shell.tr.t("agents-col-status") }}</th><th scope="col" class="r">{{ shell.tr.t("agents-col-cost") }}</th><th scope="col"><span class="visually-hidden">{{ shell.tr.t("agents-col-actions") }}</span></th></tr></thead>
+  <tbody>
+  {%- for a in rows %}
+  <tr{% if a.disabled %} class="is-off"{% endif %}>
+  <th scope="row"><a href="{{ ws_url }}/agents/{{ a.slug }}">{{ a.name }}</a><span class="sub mono">{{ shell.tr.t("agents-id-label") }}: {{ a.slug }}</span></th>
+  <td data-label="{{ shell.tr.t("agents-col-model") }}"><span class="model">{{ a.model }}</span><span class="sub">{{ a.effort }}</span></td>
+  <td data-label="{{ shell.tr.t("agents-col-network") }}"><span class="net{% if a.egress %} net--open{% endif %}">{{ a.network }}</span></td>
+  <td data-label="{{ shell.tr.t("agents-col-status") }}"><span class="status status--{{ a.status_class }}">{{ a.status }}</span>{% if let Some((label, href)) = a.fix %}<span class="sub"><a class="fix" href="{{ href }}">{{ label }}<span class="visually-hidden"> ({{ a.name }})</span></a></span>{% endif %}</td>
+  <td class="r num" data-label="{{ shell.tr.t("agents-col-cost") }}">{{ a.cost }}</td>
+  <td class="actions">
+  {%- if a.disabled %}
+  <form method="post" action="{{ ws_url }}/agents/{{ a.slug }}/enable" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--sm" type="submit">{{ shell.tr.t("agents-enable") }}<span class="visually-hidden"> {{ a.name }}</span></button></form>
+  {%- else %}
+  <form method="post" action="{{ ws_url }}/agents/{{ a.slug }}/disable" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--sm btn--quiet" type="submit">{{ shell.tr.t("agents-disable") }}<span class="visually-hidden"> {{ a.name }}</span></button></form>
+  {%- endif %}
+  </td>
+  </tr>
+  {%- endfor %}
+  </tbody></table></div>
+  {%- endif %}
+</section>
+{%- endif %}
+{% endblock %}

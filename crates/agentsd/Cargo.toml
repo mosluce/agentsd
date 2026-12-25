@@ -1,0 +1,60 @@
+[package]
+name = "agentsd"
+description = "Self-hosted multi-agent platform daemon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+agents-core.workspace = true
+agents-store.workspace = true
+agents-sandbox.workspace = true
+agents-model.workspace = true
+agents-agent-loop.workspace = true
+agents-tenancy.workspace = true
+agents-channel-discord.workspace = true
+agents-channel-console.workspace = true
+agents-channel-line.workspace = true
+agents-connector-gdrive.workspace = true
+agents-tool-image.workspace = true
+agents-connector-gcal.workspace = true
+agents-connector-github.workspace = true
+agents-scheduler.workspace = true
+agents-web.workspace = true
+anyhow.workspace = true
+async-trait.workspace = true
+axum.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+clap.workspace = true
+image.workspace = true
+sha2.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+toml.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+agents-store = { workspace = true, features = ["testing"] }
+agents-core = { workspace = true, features = ["testing"] }
+agents-agent-loop = { workspace = true, features = ["testing"] }
+agents-channel-line = { workspace = true, features = ["testing"] }
+bollard.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+tempfile.workspace = true
+base64.workspace = true
+tower.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+url.workspace = true
+uuid.workspace = true

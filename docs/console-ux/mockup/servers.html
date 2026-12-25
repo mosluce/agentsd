@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Servers &amp; roles · Agents</title>
+<link rel="stylesheet" href="console.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="app-header">
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">A</span>Agents</a>
+  <details class="menu menu--left">
+    <summary aria-label="Current workspace: Acme Studio"><span class="label">Acme Studio</span></summary>
+    <div class="menu-panel">
+      <div class="menu-meta">Switch workspace</div>
+      <ul>
+        <li><a href="overview.html" aria-current="true">Acme Studio</a></li>
+        <li><a href="workspaces.html">Kenji's Lab</a></li>
+      </ul>
+      <hr>
+      <ul><li><a href="workspace-new.html">+ Create a new workspace</a></li></ul>
+    </div>
+  </details>
+  <span class="header-spacer"></span>
+  <details class="menu">
+    <summary aria-label="Language: English"><span class="label">English</span></summary>
+    <div class="menu-panel">
+      <form method="post" action="/console/lang">
+        <input type="hidden" name="csrf" value="mock">
+        <input type="hidden" name="next" value="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/">
+        <ul><li><button type="submit" name="lang" value="en" lang="en" aria-current="true">English</button></li><li><button type="submit" name="lang" value="zh-Hant" lang="zh-Hant">繁體中文</button></li><li><button type="submit" name="lang" value="ja" lang="ja">日本語</button></li></ul>
+      </form>
+    </div>
+  </details>
+  <details class="menu menu--account">
+    <summary aria-label="Account"><span class="avatar avatar--sm" aria-hidden="true">MC</span><span class="label">Mei Chen</span></summary>
+    <div class="menu-panel">
+      <div class="menu-meta">Signed in as Mei Chen<br>User ID 284019573920184321</div>
+      <hr>
+      <form method="post" action="/console/logout"><input type="hidden" name="csrf" value="mock">
+        <button type="submit" formaction="login.html" formmethod="get">Sign out</button></form>
+    </div>
+  </details>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="Workspace navigation">
+  <ul class="nav">
+    <li><a href="overview.html">Overview</a></li><li><a href="agents.html">Agents</a></li><li><a href="bot.html">Discord bot<span class="nav-extra tone-success"><span class="dot" aria-hidden="true"></span><span class="visually-hidden">Connected</span></span></a></li><li><a href="servers.html" aria-current="page">Servers &amp; roles</a></li><li><a href="usage.html">Usage</a></li><li><a href="members.html">Members</a></li><li><a href="settings.html">Settings</a></li>
+  </ul>
+</nav>
+<main id="main" class="main" tabindex="-1"><div class="main-inner">
+<p class="mock-note">Mockup: one allowed server with the bot, one without; the bot also sits in a server that isn't allowed yet.</p>
+<div class="page-head"><div><h1>Servers &amp; roles</h1></div></div>
+<div class="alerts"><div class="alert alert--success" role="status"><span class="alert-icon" aria-hidden="true">✓</span>
+<div class="alert-body"><p>Server allowed. Slash commands will appear there within about a minute.</p></div></div></div>
+<section aria-labelledby="allowed-h" style="margin-bottom:var(--space-6)">
+  <h2 id="allowed-h">Allowed servers</h2>
+  <p class="muted">Your bot only responds in these servers.</p>
+  <div class="table-wrap"><table class="table table--stack">
+    <thead><tr><th scope="col">Server</th><th scope="col">Server ID</th><th scope="col">Bot</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Acme Team</th><td class="mono" data-label="Server ID">1187263540912837465</td><td data-label="Bot"><span class="badge badge--success">Bot present</span></td>
+        <td class="actions"><a class="btn btn--small" href="#">Remove</a></td></tr>
+      <tr><th scope="row">Unknown server</th><td class="mono" data-label="Server ID">1209384756102938475</td><td data-label="Bot"><span class="badge badge--warning">Bot not in server</span><span class="sub">The bot isn't in this server yet. Invite it, then come back.</span></td>
+        <td class="actions"><div class="btn-row"><a class="btn btn--small btn--primary" href="https://discord.com/oauth2/authorize?client_id=1301928374650192837&amp;scope=bot+applications.commands&amp;permissions=309237746752&amp;guild_id=1209384756102938475&amp;disable_guild_select=true" target="_blank" rel="noopener">Invite bot to this server</a><a class="btn btn--small" href="#">Remove</a></div></td></tr>
+    </tbody></table></div>
+</section>
+<section class="card" aria-labelledby="unallowed-h" style="margin-bottom:var(--space-6)">
+  <h2 id="unallowed-h">Bot is in these servers but they aren't allowed</h2>
+  <p class="muted">The bot ignores these servers until you allow them.</p>
+  <div class="danger-row"><p><strong>Mei's Test Server</strong><br><span class="mono small muted">1098273645019283746</span></p>
+  <form method="post" action="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/servers" novalidate><input type="hidden" name="csrf" value="mock"><input type="hidden" name="guild_id" value="1098273645019283746"><button class="btn btn--primary btn--small" type="submit">Allow</button></form></div>
+</section>
+<section class="card narrow" id="add" aria-labelledby="add-h" style="margin-bottom:var(--space-6)">
+  <h2 id="add-h">Add a server by ID</h2>
+  <form method="post" action="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/servers" novalidate><input type="hidden" name="csrf" value="mock">
+    <div class="field">
+      <label for="guild_id">Server ID (guild ID)</label>
+      <p class="hint" id="guild-hint">In Discord, turn on Developer Mode (User Settings → Advanced), then right-click the server icon and select Copy Server ID.</p>
+      <input class="input input--mono input--short" id="guild_id" name="guild_id" inputmode="numeric" autocomplete="off" aria-describedby="guild-hint">
+    </div>
+    <button class="btn" type="submit">Add server</button>
+  </form>
+</section>
+<section aria-labelledby="roles-h">
+  <h2 id="roles-h">Admin roles</h2>
+  <p class="muted narrow">Workspace members can always run admin commands in Discord (/agent, /schedule, /drive). Add a role here to also allow everyone with that role, for example your server's moderators.</p>
+  <div class="table-wrap" style="margin-bottom:var(--space-4)"><table class="table table--stack">
+    <thead><tr><th scope="col">Role</th><th scope="col">Role ID</th><th scope="col">Server</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody><tr><th scope="row">Moderators</th><td class="mono" data-label="Role ID">1187263999912837001</td><td data-label="Server">Acme Team</td>
+      <td class="actions"><form method="post" action="#" novalidate class="inline"><input type="hidden" name="csrf" value="mock"><button class="btn btn--small" type="submit">Remove</button></form></td></tr></tbody>
+  </table></div>
+  <form method="post" action="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/roles" novalidate class="narrow"><input type="hidden" name="csrf" value="mock">
+    <div class="field">
+      <label for="role_id">Role ID</label>
+      <p class="hint" id="role-hint">With Developer Mode on, open Server Settings → Roles, right-click the role and select Copy Role ID.</p>
+      <input class="input input--mono input--short" id="role_id" name="role_id" inputmode="numeric" autocomplete="off" aria-describedby="role-hint">
+    </div>
+    <button class="btn" type="submit">Add role</button>
+  </form>
+</section>
+</div></main>
+</div>
+<footer class="footer">
+  <a href="#">Documentation</a>
+  <span>Version 0.4.0</span>
+</footer>
+</body>
+</html>

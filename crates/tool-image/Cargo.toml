@@ -1,0 +1,37 @@
+[package]
+name = "agents-tool-image"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+agents-core.workspace = true
+agents-store.workspace = true
+agents-model.workspace = true
+agents-connector-gdrive.workspace = true
+agents-tenancy.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+agents-store = { workspace = true, features = ["testing"] }
+agents-core = { workspace = true, features = ["testing"] }
+agents-sandbox.workspace = true
+axum.workspace = true
+chrono.workspace = true
+sqlx.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
+url.workspace = true

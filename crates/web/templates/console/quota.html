@@ -1,0 +1,6 @@
+<p class="big-number">{{ quota.big }}</p>
+<div class="meter{% if !quota.tone.is_empty() %} meter--{{ quota.tone }}{% endif %}" role="img" aria-label="{{ quota.label }}"><span style="width:{{ quota.width }}%"></span></div>
+<div class="meter-legend"><span>{{ quota.label }}</span><span>{{ quota.remaining }}</span>{% if let Some(t) = quota.topup %}<span>{{ t }}</span>{% endif %}<span>{{ quota.resets }}</span></div>
+{%- if quota.workspace.is_some() || quota.shared.is_some() %}
+<div class="meter-legend">{% if let Some(w) = quota.workspace %}<span>{{ w }}</span>{% endif %}{% if let Some(s) = quota.shared %}<span>{{ s }}</span>{% endif %}</div>
+{%- endif %}

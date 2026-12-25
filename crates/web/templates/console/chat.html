@@ -1,0 +1,91 @@
+{% extends "console/base.html" %}
+{% block title %}{% if let Some(t) = current %}{{ t.title }} · {% endif %}{{ shell.tr.t("chat-title") }}{% endblock %}
+{% block content %}
+<div class="chat{% if current.is_some() %} cw--open{% endif %}">
+<nav class="cw-lists" aria-label="{{ shell.tr.t("chat-lists-label") }}">
+  <h1 class="cw-h1">{{ shell.tr.t("chat-title") }}</h1>
+  <h2 class="cw-list-h" id="cw-agents-h">{{ shell.tr.t("chat-agents") }}</h2>
+  {%- if agents.is_empty() %}
+  <p class="muted small">{{ shell.tr.t("chat-agents-empty") }} <a href="{{ ws_url }}/agents/new">{{ shell.tr.t("chat-agents-create") }}</a></p>
+  {%- else %}
+  <ul class="cw-list" aria-labelledby="cw-agents-h">
+  {%- for a in agents %}
+    <li><a href="{{ a.href }}"{% if a.current %} aria-current="page"{% endif %}><span class="cw-avatar" aria-hidden="true">{{ a.name.chars().next().unwrap_or('@') }}</span><span class="cw-list-main"><span class="cw-list-name">{{ a.name }}</span><span class="cw-list-sub mono">@{{ a.slug }}</span></span></a></li>
+  {%- endfor %}
+  </ul>
+  {%- endif %}
+  <div class="cw-list-head"><h2 class="cw-list-h" id="cw-sessions-h">{{ shell.tr.t("chat-sessions") }}</h2><a class="btn btn--small" href="{{ ws_url }}/chat/sessions/new">{{ shell.tr.t("chat-session-new") }}</a></div>
+  {%- if sessions.is_empty() %}
+  <p class="muted small">{{ shell.tr.t("chat-sessions-empty") }}</p>
+  {%- else %}
+  <ul class="cw-list" aria-labelledby="cw-sessions-h">
+  {%- for s in sessions %}
+    <li><a href="{{ s.href }}"{% if s.current %} aria-current="page"{% endif %}><span class="cw-avatar cw-avatar--session" aria-hidden="true">#</span><span class="cw-list-main"><span class="cw-list-name">{{ s.name }}</span><span class="cw-list-sub mono">@{{ s.agent_slug }}</span></span></a></li>
+  {%- endfor %}
+  </ul>
+  {%- endif %}
+</nav>
+<section class="cw-main" aria-labelledby="cw-main-h">
+{%- if let Some(t) = current %}
+  <header class="cw-head">
+    <a class="cw-back" href="{{ t.back_href }}"><span aria-hidden="true">‹</span> {{ shell.tr.t("chat-back") }}</a>
+    <div class="cw-head-main">
+      <h2 id="cw-main-h">{% if !t.is_dm %}<span aria-hidden="true"># </span>{% endif %}{{ t.title }}</h2>
+      <p class="muted small">{% if t.is_dm %}{{ shell.tr.t1("chat-dm-sub", "agent", t.agent_slug) }}{% else %}{{ shell.tr.t1("chat-session-sub", "agent", t.agent_slug) }}{% endif %}</p>
+    </div>
+    <div class="cw-head-actions">
+    {%- if t.is_dm %}
+      <form method="post" action="{{ t.new_url }}"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--small" type="submit">{{ shell.tr.t("chat-new-conversation") }}</button></form>
+    {%- else %}
+      {%- let rename_error = errors.get("rename-name") %}
+      <details class="cw-manage"{% if rename_error.is_some() %} open{% endif %}>
+        <summary class="btn btn--small">{{ shell.tr.t("chat-manage") }}</summary>
+        <div class="cw-manage-panel">
+          <form method="post" action="{{ t.rename_url }}" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+            <label class="row-label" for="rename-name">{{ shell.tr.t("chat-field-session-name") }}</label>
+            {%- if let Some(m) = rename_error %}<p class="field-error" id="rename-name-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+            <input class="input" id="rename-name" name="name" maxlength="80" value="{{ rename_value }}"{% if rename_error.is_some() %} aria-invalid="true" aria-describedby="rename-name-error"{% endif %}>
+            <p class="muted small">{{ shell.tr.t1("chat-agent-fixed", "agent", t.agent_slug) }}</p>
+            <div class="btn-row"><button class="btn btn--small" type="submit">{{ shell.tr.t("chat-rename-submit") }}</button>
+            {%- if t.can_delete %}<a class="btn btn--small btn--danger" href="{{ t.delete_url }}">{{ shell.tr.t("chat-delete") }}</a>{% endif %}</div>
+          </form>
+        </div>
+      </details>
+    {%- endif %}
+    </div>
+  </header>
+  {%- include "console/errors.html" %}
+  {%- if t.agent_disabled %}
+  <div class="alerts"><div class="alert alert--warning"><span class="alert-icon" aria-hidden="true">!</span>
+  <div class="alert-body"><p>{{ shell.tr.t1("chat-agent-disabled", "agent", t.agent_slug) }}</p></div></div></div>
+  {%- endif %}
+  <ol class="cw-log" id="cw-log" data-thread="{{ t.id }}" aria-label="{{ shell.tr.t("chat-log-label") }}" data-events="{{ t.events_url }}" data-after="{{ t.last_seq }}">
+  {%- if t.entries.is_empty() %}<li class="cw-log-empty muted" data-empty>{% if t.is_dm %}{{ shell.tr.t("chat-empty-dm") }}{% else %}{{ shell.tr.t1("chat-empty-session", "agent", t.agent_slug) }}{% endif %}</li>{% endif %}
+  {%- for e in t.entries %}{{ self.entry_html(e)|safe }}{% endfor %}
+  </ol>
+  <p class="cw-progress" id="cw-progress" role="status"{% if t.progress.is_none() %} hidden{% endif %}><span class="cw-dots" aria-hidden="true"></span><span data-text>{% if let Some(p) = t.progress %}{{ p }}{% endif %}</span></p>
+  <form class="cw-composer" id="cw-composer" method="post" action="{{ t.post_url }}" data-error="{{ shell.tr.t("chat-error-network") }}">
+    <input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    <label class="visually-hidden" for="cw-text">{{ shell.tr.t("chat-message-label") }}</label>
+    <div class="cw-input">
+    <textarea class="textarea" id="cw-text" name="text" rows="2" maxlength="{{ max_chars }}" placeholder="{{ t.placeholder }}" required aria-describedby="cw-hint"{% if !t.is_dm %} data-mention="{{ t.agent_slug }}" role="combobox" aria-autocomplete="list" aria-controls="cw-mentions" aria-expanded="false"{% endif %}></textarea>
+    {%- if !t.is_dm %}
+    <ul class="cw-mentions" id="cw-mentions" role="listbox" aria-label="{{ shell.tr.t("chat-mention-menu-label") }}" hidden>
+      <li class="cw-mention-option" role="option" id="cw-mention-0" data-slug="{{ t.agent_slug }}" aria-selected="false"><span class="cw-avatar" aria-hidden="true">{{ t.agent_name.chars().next().unwrap_or('@') }}</span><span class="cw-list-main"><span class="cw-list-name">{{ t.agent_name }}</span><span class="cw-list-sub mono">@{{ t.agent_slug }}</span></span></li>
+    </ul>
+    {%- endif %}
+    </div>
+    <div class="cw-composer-row">
+      <p class="muted small" id="cw-hint">{% if t.is_dm %}{{ shell.tr.t("chat-hint-dm") }}{% else %}{{ shell.tr.t1("chat-hint-session", "agent", t.agent_slug) }}{% endif %}</p>
+      <p class="field-error cw-error" id="cw-error" role="alert" hidden></p>
+      <button class="btn btn--primary" type="submit">{{ shell.tr.t("chat-send") }}</button>
+    </div>
+  </form>
+{%- else %}
+  <h2 id="cw-main-h" class="visually-hidden">{{ shell.tr.t("chat-title") }}</h2>
+  <div class="chat-pick"><p>{{ shell.tr.t("chat-pick") }}</p></div>
+{%- endif %}
+</section>
+</div>
+<script src="/console/static/chat.js?v={{ shell.assets }}" defer></script>
+{% endblock %}

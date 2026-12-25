@@ -1,0 +1,12 @@
+<div class="field{% if f.name_error.is_some() %} field--error{% endif %}"><label for="{{ f.prefix }}-name">{{ shell.tr.t("skills-field-name") }}</label>
+<p class="hint" id="{{ f.prefix }}-name-hint">{{ name_hint }}</p>
+{%- if let Some(m) = f.name_error %}<p class="field-error" id="{{ f.prefix }}-name-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+<input class="input" id="{{ f.prefix }}-name" name="name" value="{{ f.name }}"{% if f.name_error.is_some() %} aria-invalid="true" aria-describedby="{{ f.prefix }}-name-hint {{ f.prefix }}-name-error"{% else %} aria-describedby="{{ f.prefix }}-name-hint"{% endif %}></div>
+<div class="field{% if f.description_error.is_some() %} field--error{% endif %}"><label for="{{ f.prefix }}-description">{{ shell.tr.t("skills-field-description") }}</label>
+<p class="hint" id="{{ f.prefix }}-description-hint">{{ description_hint }}</p>
+{%- if let Some(m) = f.description_error %}<p class="field-error" id="{{ f.prefix }}-description-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+<input class="input" id="{{ f.prefix }}-description" name="description" value="{{ f.description }}"{% if f.description_error.is_some() %} aria-invalid="true" aria-describedby="{{ f.prefix }}-description-hint {{ f.prefix }}-description-error"{% else %} aria-describedby="{{ f.prefix }}-description-hint"{% endif %}></div>
+<div class="field{% if f.body_error.is_some() %} field--error{% endif %}"><label for="{{ f.prefix }}-body">{{ shell.tr.t("skills-field-body") }}</label>
+<p class="hint" id="{{ f.prefix }}-body-hint">{{ body_hint }}</p>
+{%- if let Some(m) = f.body_error %}<p class="field-error" id="{{ f.prefix }}-body-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+<textarea class="textarea" id="{{ f.prefix }}-body" name="body" rows="10"{% if f.body_error.is_some() %} aria-invalid="true" aria-describedby="{{ f.prefix }}-body-hint {{ f.prefix }}-body-error"{% else %} aria-describedby="{{ f.prefix }}-body-hint"{% endif %}>{{ f.body }}</textarea></div>

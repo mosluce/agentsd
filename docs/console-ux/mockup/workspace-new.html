@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Create a workspace · Agents</title>
+<link rel="stylesheet" href="console.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="app-header">
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">A</span>Agents</a>
+  <span class="header-spacer"></span>
+  <details class="menu">
+    <summary aria-label="Language: English"><span class="label">English</span></summary>
+    <div class="menu-panel">
+      <form method="post" action="/console/lang">
+        <input type="hidden" name="csrf" value="mock">
+        <input type="hidden" name="next" value="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/">
+        <ul><li><button type="submit" name="lang" value="en" lang="en" aria-current="true">English</button></li><li><button type="submit" name="lang" value="zh-Hant" lang="zh-Hant">繁體中文</button></li><li><button type="submit" name="lang" value="ja" lang="ja">日本語</button></li></ul>
+      </form>
+    </div>
+  </details>
+</header>
+<main id="main" class="center-page" tabindex="-1">
+<p class="mock-note">Mockup: invite code rejected (used / expired / unknown all share one message).</p>
+<h1>Create a workspace</h1>
+<p>A workspace holds your agents, your Discord bot and your team members. You need an invite code from the platform operator.</p>
+<div class="error-summary" role="alert" tabindex="-1">
+  <h2>There is 1 problem to fix</h2>
+  <ul><li><a href="#code">This invite code isn't valid. It may have been used already or expired. Ask the platform operator for a new one.</a></li></ul>
+</div>
+<form method="post" action="/console/workspaces" novalidate><input type="hidden" name="csrf" value="mock">
+  <div class="field field--error">
+    <label for="code">Invite code</label>
+    <p class="hint" id="code-hint">Paste the code exactly as you received it. Spaces and dashes are ignored.</p>
+    <p class="field-error" id="code-error">This invite code isn't valid. It may have been used already or expired. Ask the platform operator for a new one.</p>
+    <input class="input input--mono" id="code" name="code" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="code-hint code-error" value="K7QF-2M9X-ABCD-EFGH">
+  </div>
+  <div class="field">
+    <label for="name">Workspace name</label>
+    <p class="hint" id="name-hint">Usually your team or company name. You can change it later. Up to 60 characters.</p>
+    <input class="input" id="name" name="name" maxlength="60" aria-describedby="name-hint" value="Acme Studio">
+  </div>
+  <div class="btn-row"><button class="btn btn--primary" type="submit" formaction="setup.html" formmethod="get">Create workspace</button></div>
+</form>
+<p class="muted small" style="margin-top:var(--space-5)">Don't have an invite code? Ask the platform operator who gave you access.</p>
+</main>
+<footer class="footer">
+  <a href="#">Documentation</a>
+  <span>Version 0.4.0</span>
+</footer>
+</body>
+</html>

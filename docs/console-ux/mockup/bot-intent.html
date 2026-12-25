@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Discord bot · Agents</title>
+<link rel="stylesheet" href="console.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="app-header">
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">A</span>Agents</a>
+  <details class="menu menu--left">
+    <summary aria-label="Current workspace: Acme Studio"><span class="label">Acme Studio</span></summary>
+    <div class="menu-panel">
+      <div class="menu-meta">Switch workspace</div>
+      <ul>
+        <li><a href="overview.html" aria-current="true">Acme Studio</a></li>
+        <li><a href="workspaces.html">Kenji's Lab</a></li>
+      </ul>
+      <hr>
+      <ul><li><a href="workspace-new.html">+ Create a new workspace</a></li></ul>
+    </div>
+  </details>
+  <span class="header-spacer"></span>
+  <details class="menu">
+    <summary aria-label="Language: English"><span class="label">English</span></summary>
+    <div class="menu-panel">
+      <form method="post" action="/console/lang">
+        <input type="hidden" name="csrf" value="mock">
+        <input type="hidden" name="next" value="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/">
+        <ul><li><button type="submit" name="lang" value="en" lang="en" aria-current="true">English</button></li><li><button type="submit" name="lang" value="zh-Hant" lang="zh-Hant">繁體中文</button></li><li><button type="submit" name="lang" value="ja" lang="ja">日本語</button></li></ul>
+      </form>
+    </div>
+  </details>
+  <details class="menu menu--account">
+    <summary aria-label="Account"><span class="avatar avatar--sm" aria-hidden="true">MC</span><span class="label">Mei Chen</span></summary>
+    <div class="menu-panel">
+      <div class="menu-meta">Signed in as Mei Chen<br>User ID 284019573920184321</div>
+      <hr>
+      <form method="post" action="/console/logout"><input type="hidden" name="csrf" value="mock">
+        <button type="submit" formaction="login.html" formmethod="get">Sign out</button></form>
+    </div>
+  </details>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="Workspace navigation">
+  <ul class="nav">
+    <li><a href="overview.html">Overview</a></li><li><a href="setup.html">Setup<span class="nav-extra badge badge--info badge--plain">1/6</span></a></li><li><a href="agents.html">Agents</a></li><li><a href="bot.html" aria-current="page">Discord bot<span class="nav-extra tone-warning"><span class="dot" aria-hidden="true"></span><span class="visually-hidden">Intent disabled</span></span></a></li><li><a href="servers.html">Servers &amp; roles</a></li><li><a href="usage.html">Usage</a></li><li><a href="members.html">Members</a></li><li><a href="settings.html">Settings</a></li>
+  </ul>
+</nav>
+<main id="main" class="main" tabindex="-1"><div class="main-inner">
+<p class="mock-note">Mockup: token valid but Message Content Intent is off (application flags / gateway close 4014).</p>
+<div class="page-head"><div><h1>Discord bot</h1></div></div>
+<div class="alerts"><div class="alert alert--warning" role="status"><span class="alert-icon" aria-hidden="true">!</span>
+<div class="alert-body"><p>Acme Helper is registered, but Message Content Intent is off. Turn it on so the bot can reply.</p></div></div>
+<div class="alert alert--warning"><span class="alert-icon" aria-hidden="true">!</span>
+<div class="alert-body"><p class="alert-title">Message Content Intent is off</p><p>Your bot can't read messages, so it won't reply. Turn on Message Content Intent in the Discord Developer Portal, then select Check again.</p><p><a class="btn btn--small" href="setup.html#intent">Show me how</a></p></div></div></div>
+<section class="card" aria-labelledby="bot-h" style="margin-bottom:var(--space-5)">
+  <div class="card-title"><div class="identity"><span class="avatar" aria-hidden="true">AH</span><div><h2 id="bot-h" style="margin:0">Acme Helper</h2><span class="muted">@acme-helper</span></div></div>
+  <span class="badge badge--warning">Intent disabled</span></div>
+  <dl class="kv">
+    <dt>Status</dt><dd><span class="badge badge--warning">Intent disabled</span></dd>
+    <dt>Token</dt><dd class="mono">MTMw••••••••••••••k9Qx</dd>
+    <dt>Bot user ID</dt><dd class="mono">1301928374650192837</dd>
+    <dt>Application ID</dt><dd class="mono">1301928374650192837</dd>
+    <dt>Last connected</dt><dd>Never</dd>
+    <dt id="intent">Message Content Intent</dt><dd><div class="btn-row"><span class="badge badge--warning">Off</span>
+      <form method="post" action="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/bot/recheck" novalidate class="inline"><input type="hidden" name="csrf" value="mock"><button class="btn btn--small" type="submit" formaction="bot.html" formmethod="get">Check again</button></form></div></dd>
+  </dl>
+</section>
+<details class="disclosure" id="trouble"><summary>Bot not replying?</summary>
+<div class="disclosure-body"><p>Check these in order:</p><ol><li>The status above is Connected.</li><li>Message Content Intent is on.</li><li>The server is on your allowed list.</li><li>The channel is connected with /agent bind. Otherwise the bot replies “This channel isn't bound to an agent yet”.</li><li>You mentioned the bot, or you replied inside a thread the bot started.</li><li>The agent is enabled and its model is available.</li><li>This month's limit isn't used up.</li></ol></div></details>
+</div></main>
+</div>
+<footer class="footer">
+  <a href="#">Documentation</a>
+  <span>Version 0.4.0</span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>oh my agent · 在你自己的 Discord 伺服器裡工作的 AI Agent</title>
+<link rel="stylesheet" href="redesign.css">
+</head>
+<body>
+<div class="mock-bar"><span>Redesign mockup：Landing page</span><a href="index.html">回到 mockup 索引</a></div>
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="lp-header">
+  <a class="wordmark" href="#"><span class="oh">oh</span>&nbsp;my agent</a>
+  <span class="spacer"></span>
+  <details class="menu">
+    <summary aria-label="語言：繁體中文"><span class="lang-label">繁體中文</span><span aria-hidden="true" class="visually-hidden">語言</span></summary>
+  </details>
+  <a class="btn btn--sm" href="#">登入</a>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="lp-wrap">
+      <div>
+        <h1 id="hero-h"><span class="phrase">在你自己的</span> <span class="phrase">Discord 伺服器裡</span><span class="phrase">工作的 AI Agent</span></h1>
+        <p class="hero-lead">在 channel 裡提及 bot，Agent 就會開一個 thread 接手。它在隔離的 sandbox 裡執行指令、整理檔案，也能每天準時把結果貼回來。</p>
+        <div class="hero-cta">
+          <a class="btn btn--primary" href="#">以 Discord 登入</a>
+          <p class="hero-note">目前僅開放受邀使用。登入後輸入邀請碼，就會建立你的工作區。</p>
+        </div>
+      </div>
+
+      <figure class="thread" aria-label="範例：在 Discord thread 中與 Agent 對話">
+        <div class="thread-top"><span class="hash">#</span>產品週會 <span class="forked">thread：整理這週的待辦</span></div>
+        <div class="thread-body">
+          <div class="msg play">
+            <span class="av" aria-hidden="true">MW</span>
+            <div><span class="who">Mina<small>今天 10:02</small></span>
+              <p><span class="mention">@oh my agent</span> 把這週三份會議記錄整理成待辦清單，標出負責人</p></div>
+          </div>
+          <div class="msg play">
+            <span class="av av--bot" aria-hidden="true">oh</span>
+            <div><span class="who">週會助理<small>Agent</small></span>
+              <div class="run">
+                <div class="run-head"><span>在 sandbox 執行</span><span class="net">網路：關閉</span></div>
+                <pre>$ grep -h "待辦" notes/2026-11-0*.md | wc -l
+14</pre>
+              </div>
+            </div>
+          </div>
+          <div class="msg play">
+            <span class="av av--bot" aria-hidden="true">oh</span>
+            <div><span class="who">週會助理<small>Agent</small></span>
+              <p>三份記錄共 14 項待辦，合併重複後剩 9 項：</p>
+              <ul>
+                <li>更新 onboarding 文件（Ken，週五前）</li>
+                <li>確認 11 月帳單匯出格式（Mina）</li>
+                <li>修正排程時區顯示（Joy）</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="thread-foot play"><span class="clock" aria-hidden="true"></span><span>每週一早上 9 點（台北時間），這份清單會自動貼到 #產品週會。</span></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="lp-block" aria-labelledby="features-h">
+    <div class="lp-wrap split">
+      <h2 id="features-h">你可以得到</h2>
+      <ul class="features">
+        <li class="feature">
+          <h3>你自己的 Discord bot</h3>
+          <p>登記你自己的 bot，選擇它要在哪些伺服器回應。把 Agent 綁定到 channel 後提及 bot，它會開一個新的 thread 回覆：一個 thread 就是一段對話。</p>
+          <div class="specimen"><span class="k">在 channel 裡執行</span><code>/agent bind agent:weekly-notes</code></div>
+        </li>
+        <li class="feature">
+          <h3>在隔離的 sandbox 中使用工具</h3>
+          <p>每個 Agent 都在自己的 gVisor sandbox 裡執行指令、處理檔案。預設沒有網路；需要時可以為個別 Agent 開啟網際網路存取。</p>
+          <div class="specimen"><span class="k">預設網路</span><span class="status status--ok">關閉</span></div>
+        </li>
+        <li class="feature">
+          <h3>排程工作</h3>
+          <p>讓 Agent 依 cron 排程、在你指定的時區執行 prompt，並把結果發到 channel。</p>
+          <div class="specimen"><span class="k">每週一 09:00，Asia/Taipei</span><code>0 9 * * 1</code></div>
+        </li>
+        <li class="feature">
+          <h3>用量與每月額度</h3>
+          <p>依月份查看每個 Agent 的呼叫次數、token 與成本。每個工作區都有每月額度，用完後 Agent 會暫停到下個月。</p>
+          <div class="specimen"><span class="k">本月已使用</span><div class="bar"><i></i></div><span class="num">$19.00／$50.00</span></div>
+        </li>
+        <li class="feature">
+          <h3>用你的語言管理</h3>
+          <p>在 Web console 管理 Agent、bot、伺服器與團隊成員。</p>
+          <div class="specimen"><span class="k">介面語言</span><span class="langs"><span lang="en">English</span><span>繁體中文</span><span lang="ja">日本語</span></span></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="lp-block" aria-labelledby="steps-h">
+    <div class="lp-wrap">
+      <h2 id="steps-h">使用方式</h2>
+      <ol class="steps">
+        <li><h3>取得邀請碼</h3><p>用 Discord 帳號登入並輸入邀請碼，你就會成為新工作區的 owner。</p></li>
+        <li><h3>連接你的 Discord bot</h3><p>在 Discord Developer Portal 建立 bot，到 console 登記它的 token，再把 bot 加入伺服器。設定指南會一步一步帶你完成。</p></li>
+        <li><h3>建立 Agent</h3><p>選擇模型、寫下指示，再用 <code>/agent bind</code> 綁定到 channel。提及 bot 就能開始對話。</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="lp-block secure" aria-labelledby="secure-h">
+    <div class="lp-wrap split">
+      <div>
+        <h2 id="secure-h">安全與隱私</h2>
+        <p class="lead">Agent 能做的事，都關在它自己的 sandbox 裡。</p>
+      </div>
+      <ul class="guarantees">
+        <li><strong>工作區彼此隔離</strong>任何工作區都無法查看或修改其他工作區的 Agent、對話、檔案、排程或用量。</li>
+        <li><strong>憑證不進 sandbox</strong>模型與平台的憑證絕不會進入 sandbox；sandbox 只能存取所屬 Agent 的工作目錄。</li>
+        <li><strong>網路預設關閉</strong>開啟網際網路存取後，也只能連到公開網路，無法連到平台、主機或私有網段。</li>
+        <li><strong>bot token 加密保存</strong>登記之後，console 不會再顯示完整的 token。</li>
+        <li><strong>只讀取必要的 Discord 資料</strong>登入只會讀取你的 Discord 使用者名稱與 ID。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="final-h">
+    <div class="lp-wrap">
+      <div>
+        <h2 id="final-h">已經有邀請碼了嗎？</h2>
+        <p>以 Discord 登入並輸入邀請碼，就能建立你的工作區。</p>
+      </div>
+      <a class="btn btn--primary" href="#">以 Discord 登入</a>
+    </div>
+  </section>
+</main>
+
+<footer class="lp-footer"><div class="lp-wrap"><span>oh my agent</span><span>版本 0.9.0</span><a href="#">說明文件</a></div></footer>
+</body>
+</html>

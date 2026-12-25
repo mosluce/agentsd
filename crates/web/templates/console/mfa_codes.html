@@ -1,0 +1,16 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("account-mfa-codes-title") }}{% endblock %}
+{% block center %}
+<div class="card stack" data-recovery-codes>
+  <h1>{{ shell.tr.t("account-mfa-codes-title") }}</h1>
+  <p>{{ intro }}</p>
+  <div class="alert alert--warning" role="status"><span class="alert-icon" aria-hidden="true">!</span>
+  <div class="alert-body"><p>{{ shell.tr.t("account-mfa-codes-warning") }}</p></div></div>
+  <ul style="list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);font-family:ui-monospace,monospace">
+    {%- for c in codes %}
+    <li data-recovery-code>{{ c }}</li>
+    {%- endfor %}
+  </ul>
+  <p><a class="btn btn--primary" href="/console/account#mfa">{{ shell.tr.t("account-mfa-codes-done") }}</a></p>
+</div>
+{% endblock %}

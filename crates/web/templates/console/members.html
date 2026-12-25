@@ -1,0 +1,57 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("members-title") }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shell.tr.t("members-title") }}</h1><p>{{ shell.tr.t("members-intro") }}</p></div></div>
+{%- include "console/errors.html" %}
+{%- if !owner %}
+<div class="alerts"><div class="alert alert--info"><span class="alert-icon" aria-hidden="true">i</span>
+<div class="alert-body"><p>{{ shell.tr.t("members-admin-readonly") }}</p></div></div></div>
+{%- endif %}
+<div class="table-wrap"><table class="table table--stack">
+<thead><tr><th scope="col">{{ shell.tr.t("members-col-member") }}</th><th scope="col">{{ shell.tr.t("members-col-id") }}</th><th scope="col">{{ shell.tr.t("members-col-role") }}</th><th scope="col">{{ shell.tr.t("members-col-joined") }}</th>
+{%- if owner %}<th scope="col"><span class="visually-hidden">{{ shell.tr.t("members-col-actions") }}</span></th>{% endif -%}
+</tr></thead>
+<tbody>
+{%- for m in rows %}
+<tr><th scope="row"><div class="identity"><span class="avatar avatar--sm" aria-hidden="true">{{ m.initials }}</span><div><strong>{{ m.name }}</strong>
+  {%- if m.is_self %} <span class="badge badge--outline">{{ shell.tr.t("common-you") }}</span>{% endif -%}
+  {%- if m.payer %} <span class="badge badge--info" data-member-payer>{{ shell.tr.t("members-payer") }}</span>{% endif -%}
+  <span class="sub">{{ m.username }}{% if m.line %} <span class="badge badge--neutral" data-member-line>LINE</span>{% endif %}</span></div></div></th>
+<td class="mono small" data-label="{{ shell.tr.t("members-col-id") }}">{% if let Some(d) = m.discord_id %}{{ d }}{% else %}<span class="muted">{{ shell.tr.t("members-no-discord") }}</span>{% endif %}</td>
+<td data-label="{{ shell.tr.t("members-col-role") }}">
+  {%- if owner && !m.last_owner && !m.payer %}
+  <form method="post" action="{{ ws_url }}/members/{{ m.user_id }}/role" novalidate class="btn-row"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><label class="visually-hidden" for="role-{{ m.user_id }}">{{ shell.tr.t1("members-change-role", "name", m.name) }}</label>
+  <select class="select" id="role-{{ m.user_id }}" name="role" style="width:auto"><option value="admin"{% if !m.owner %} selected{% endif %}>{{ shell.tr.t("members-role-admin") }}</option><option value="owner"{% if m.owner %} selected{% endif %}>{{ shell.tr.t("members-role-owner") }}</option></select>
+  <button class="btn btn--small" type="submit">{{ shell.tr.t("members-change-role-submit") }}</button></form>
+  {%- else if m.owner %}<span class="badge badge--info">{{ shell.tr.t("members-role-owner") }}</span>
+  {%- else %}<span class="badge badge--neutral">{{ shell.tr.t("members-role-admin") }}</span>{% endif -%}
+</td>
+<td class="date" data-label="{{ shell.tr.t("members-col-joined") }}">{{ m.joined }}</td>
+{%- if owner %}
+<td class="actions">
+  {%- if m.last_owner %}{% if m.is_self %}<span class="small muted">{{ shell.tr.t("members-last-owner-note") }}</span>{% endif %}
+  {%- else if m.payer %}<span class="small muted">{{ shell.tr.t("members-payer-note") }}</span>
+  {%- else %}<a class="btn btn--small" href="{{ ws_url }}/members/{{ m.user_id }}/remove">{{ shell.tr.t("common-remove") }}<span class="visually-hidden"> {{ m.name }}</span></a>{% endif -%}
+</td>
+{%- endif %}
+</tr>
+{%- endfor %}
+</tbody></table></div>
+<dl class="kv small" style="margin-top:var(--space-4)"><dt>{{ shell.tr.t("members-role-owner") }}</dt><dd>{{ shell.tr.t("members-role-owner-hint") }}</dd><dt>{{ shell.tr.t("members-role-admin") }}</dt><dd>{{ shell.tr.t("members-role-admin-hint") }}</dd></dl>
+{%- if owner %}
+{%- let id_error = errors.get("user_id") %}
+<section class="card narrow" aria-labelledby="add-h" style="margin-top:var(--space-5)">
+  <h2 id="add-h">{{ shell.tr.t("members-add-title") }}</h2>
+  <form method="post" action="{{ ws_url }}/members" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    <div class="field{% if id_error.is_some() %} field--error{% endif %}"><label for="user_id">{{ shell.tr.t("members-field-id") }}</label>
+      <p class="hint" id="user-hint">{{ shell.tr.t("members-field-id-hint") }}</p>
+      {%- if let Some(m) = id_error %}
+      <p class="field-error" id="user-error">{{ shell.tr.msg(m) }}</p>
+      {%- endif %}
+      <input class="input input--mono input--short" id="user_id" name="user_id" inputmode="numeric" autocomplete="off" value="{{ user_id_value }}"{% if id_error.is_some() %} aria-invalid="true" aria-describedby="user-hint user-error"{% else %} aria-describedby="user-hint"{% endif %}></div>
+    <button class="btn btn--primary" type="submit">{{ shell.tr.t("members-add-submit") }}</button>
+  </form>
+</section>
+{%- endif %}
+<p class="muted small" style="margin-top:var(--space-4)">{{ shell.tr.t("members-discord-admin-note") }}</p>
+{% endblock %}

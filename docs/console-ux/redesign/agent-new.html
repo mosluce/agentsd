@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>建立 Agent · oh my agent</title>
+<link rel="stylesheet" href="redesign.css">
+<link rel="stylesheet" href="agent.css">
+</head>
+<body>
+<div class="mock-bar"><span>Mockup：建立 Agent（只問必要的）</span><a href="index.html">回到 mockup 索引</a></div>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<div class="app">
+  <nav class="side" aria-label="工作區導覽">
+    <a class="wordmark" href="#"><span class="oh">oh</span>&nbsp;my agent</a>
+    <details class="menu ws"><summary aria-label="目前的工作區：SUPER 8 Studio，切換工作區"><span><span class="ws-name">SUPER 8 Studio</span><span class="ws-role">擁有者</span></span></summary></details>
+    <ul class="nav">
+      <li><a href="overview.html">總覽</a></li>
+      <li><a href="agents.html" aria-current="page">Agent<span class="count" aria-label="2 個待核准提案">2</span></a></li>
+      <li><a href="#">Discord bot</a></li>
+      <li><a href="#">伺服器與 role</a></li>
+      <li><a href="#">用量</a></li>
+    </ul>
+    <div class="nav-sep" role="presentation"></div>
+    <ul class="nav"><li><a href="#">成員</a></li><li><a href="#">設定</a></li></ul>
+    <div class="side-foot"><div class="me"><span class="avatar" aria-hidden="true">MO</span><span>demo</span></div></div>
+  </nav>
+
+  <main id="main" class="main" tabindex="-1"><div class="main-inner">
+    <p class="crumb"><a href="agents.html">Agent</a> / 建立</p>
+    <div class="page-head"><div><h1>建立 Agent</h1><p>先填這四項就能開始用，其他設定建立後再調整。</p></div></div>
+
+    <form class="rows-form create" action="#" method="post">
+      <div class="row">
+        <div><label class="row-label" for="name">名稱</label><p class="row-hint">顯示在 console 中。</p></div>
+        <div class="row-control"><input class="input" id="name" placeholder="例如：週會助理"></div>
+      </div>
+      <div class="row">
+        <div><label class="row-label" for="slug">Agent ID</label><p class="row-hint">在 Discord 綁定時使用。</p></div>
+        <div class="row-control"><input class="input input--mono input--short" id="slug" placeholder="weekly-notes"><p class="field-note">小寫英文、數字、- 與 _，開頭須為英文或數字。</p></div>
+      </div>
+      <div class="row">
+        <div><label class="row-label" for="model">模型</label></div>
+        <div class="row-control">
+          <select class="select" id="model">
+            <optgroup label="Claude">
+              <option>claude-opus-5-5：輸入 $15／輸出 $75（每百萬 token）</option>
+              <option selected>claude-sonnet-5-5：輸入 $3／輸出 $15（每百萬 token）</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div><label class="row-label" for="ins">指示 <span class="opt">選填</span></label><p class="row-hint">告訴 Agent 它的角色與回答方式。</p></div>
+        <div class="row-control"><textarea class="textarea" id="ins" style="min-height:9rem" placeholder="例如：整理每週例會的討論重點與待辦事項，以條列方式回覆。"></textarea></div>
+      </div>
+      <div class="savebar"><a class="btn" href="agents.html">取消</a><button class="btn btn--primary" type="submit">建立 Agent</button></div>
+    </form>
+
+    <div class="later create">
+      <strong>建立後可以在 Agent 頁調整：</strong>
+      <ul>
+        <li>推理強度（預設「中」）</li>
+        <li>網路存取（預設關閉）、連接器、排程工具</li>
+        <li>排程與資源上限</li>
+      </ul>
+    </div>
+  </div></main>
+</div>
+</body>
+</html>

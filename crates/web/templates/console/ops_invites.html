@@ -1,0 +1,68 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("ops-tab-invites") }}{% endblock %}
+{% block center %}
+<div class="ops" data-ops-page="invites">
+{%- include "console/ops_nav.html" %}
+{%- if let Some(c) = created %}
+<div class="alert alert--success" role="status" data-new-invite style="margin-bottom:var(--space-4)"><span class="alert-icon" aria-hidden="true">✓</span>
+<div class="alert-body">
+  <p>{{ shell.tr.t("ops-invite-created") }}</p>
+  <p><code class="input--mono" data-invite-code>{{ c.code }}</code></p>
+  <p class="small">{{ shell.tr.t1("ops-invite-created-expires", "date", c.expires) }}</p>
+  <p class="small">{{ shell.tr.t("ops-invite-created-once") }}</p>
+</div></div>
+{%- endif %}
+<section class="card" aria-labelledby="new-invite-h" style="padding:var(--space-4);margin-bottom:var(--space-4)">
+  <h2 id="new-invite-h">{{ shell.tr.t("ops-invite-new-title") }}</h2>
+  {%- include "console/errors.html" %}
+  <form method="post" action="/console/ops/invites" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    {%- let expiry_error = errors.get("invite-expiry") %}
+    <div class="field{% if expiry_error.is_some() %} field--error{% endif %}">
+      <label for="invite-expiry">{{ shell.tr.t("ops-invite-field-expiry") }}</label>
+      {%- if let Some(m) = expiry_error %}<p class="field-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+      <select class="input" id="invite-expiry" name="expiry">
+        <option value="7d"{% if expiry == "7d" %} selected{% endif %}>{{ shell.tr.t("ops-invite-expiry-7d") }}</option>
+        <option value="1d"{% if expiry == "1d" %} selected{% endif %}>{{ shell.tr.t("ops-invite-expiry-1d") }}</option>
+        <option value="30d"{% if expiry == "30d" %} selected{% endif %}>{{ shell.tr.t("ops-invite-expiry-30d") }}</option>
+        <option value="never"{% if expiry == "never" %} selected{% endif %}>{{ shell.tr.t("ops-invite-expiry-never") }}</option>
+      </select>
+    </div>
+    {%- let note_error = errors.get("invite-note") %}
+    <div class="field{% if note_error.is_some() %} field--error{% endif %}">
+      <label for="invite-note">{{ shell.tr.t("ops-invite-field-note") }}</label>
+      <p class="hint">{{ shell.tr.t("ops-invite-field-note-hint") }}</p>
+      {%- if let Some(m) = note_error %}<p class="field-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+      <input class="input" id="invite-note" name="note" maxlength="100" value="{{ note }}">
+    </div>
+    <div class="btn-row"><button class="btn btn--primary" type="submit" data-create-invite>{{ shell.tr.t("ops-invite-submit") }}</button></div>
+  </form>
+</section>
+<h2>{{ shell.tr.t("ops-invite-list-title") }}</h2>
+{%- if rows.is_empty() %}
+<p data-ops-empty>{{ shell.tr.t("ops-invites-empty") }}</p>
+{%- else %}
+<div class="table-wrap"><table class="table">
+  <thead><tr>
+    <th scope="col">{{ shell.tr.t("ops-col-created") }}</th>
+    <th scope="col">{{ shell.tr.t("ops-col-creator") }}</th>
+    <th scope="col">{{ shell.tr.t("ops-col-note") }}</th>
+    <th scope="col">{{ shell.tr.t("ops-col-expires") }}</th>
+    <th scope="col">{{ shell.tr.t("ops-col-status") }}</th>
+    <th scope="col">{{ shell.tr.t("ops-col-used") }}</th>
+  </tr></thead>
+  <tbody>
+  {%- for r in rows %}
+  <tr data-invite="{{ r.id }}" data-state="{{ r.state_code }}">
+    <td class="date">{{ r.created }}</td>
+    <td>{{ r.creator }}</td>
+    <td>{{ r.note }}</td>
+    <td class="date">{{ r.expires }}</td>
+    <td>{{ r.state }}</td>
+    <td>{% if !r.used.is_empty() %}{{ r.user }}<span class="sub">{{ r.used }}</span>{% if !r.tenant.is_empty() %}<span class="sub" data-invite-tenant>{{ r.tenant }}</span>{% endif %}{% endif %}</td>
+  </tr>
+  {%- endfor %}
+  </tbody>
+</table></div>
+{%- endif %}
+</div>
+{% endblock %}

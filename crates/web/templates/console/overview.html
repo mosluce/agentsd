@@ -1,0 +1,110 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("overview-title") }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ shell.tr.t("overview-title") }}</h1>{% if all_good() %}<p>{{ shell.tr.t("overview-all-good") }}</p>{% endif %}</div>
+  <a class="btn btn--primary" href="{{ ws_url }}/agents/new">{{ shell.tr.t("agents-new-button") }}</a>
+</div>
+{%- if !alerts.is_empty() %}
+<div class="alerts">
+  {%- for a in alerts %}
+  <div class="alert alert--{{ a.tone }}"><span class="alert-icon" aria-hidden="true">{{ a.icon }}</span>
+  <div class="alert-body"><p class="alert-title">{{ a.title }}</p><p>{{ a.body }}</p>
+  <div class="btn-row">
+  {%- if let Some((label, href)) = a.action %}<a class="btn btn--small" href="{{ href }}">{{ label }}</a>{% endif -%}
+  {%- if a.quota_exhausted() %}{% if let Some(url) = support_url %}<a class="btn btn--small btn--ghost" href="{{ url }}" target="_blank" rel="noopener">{{ shell.tr.t("common-contact-operator") }}<span class="visually-hidden"> {{ shell.tr.t("common-opens-new-tab") }}</span></a>{% endif %}{% endif -%}
+  </div>
+  </div></div>
+  {%- endfor %}
+</div>
+{%- endif %}
+{%- if let Some(checklist) = checklist %}
+<section class="card" aria-labelledby="setup-h" style="margin-bottom:var(--space-5)">
+  <div class="card-title"><h2 id="setup-h">{{ shell.tr.t("setup-card-title") }}</h2><span class="muted">{{ progress }}</span></div>
+  <progress class="progress" aria-label="{{ progress }}" max="{{ checklist.steps.len() }}" value="{{ checklist.done() }}">{{ checklist.done() }}/{{ checklist.steps.len() }}</progress>
+  {%- include "console/checklist.html" %}
+  <p class="small"><a href="{{ ws_url }}/setup">{{ shell.tr.t("setup-view-guide") }}</a></p>
+</section>
+{%- endif %}
+
+<div class="panel strip" id="status-strip">
+  <a href="{{ ws_url }}/bot">
+    <span class="k">{{ shell.tr.t("overview-bot-card") }} <span class="status status--{{ bot.status_class() }}">{{ bot.label }}</span></span>
+    {%- if let Some(name) = bot_name %}
+    <span class="v">{{ name }}</span>
+    <span class="sub">{{ shell.tr.n("overview-bot-servers", "count", servers) }}</span>
+    {%- else %}
+    <span class="sub">{{ shell.tr.t("overview-bot-none") }}</span>
+    {%- endif %}
+  </a>
+  <a href="{{ agents_href() }}" id="strip-agents">
+    <span class="k">{{ shell.tr.t("overview-agents-card") }}</span>
+    <span class="v num">{{ agents_active }} <small>{{ shell.tr.t("overview-strip-active") }}</small></span>
+    {%- if agents_active + agents_disabled == 0 %}
+    <span class="sub">{{ shell.tr.t("overview-agents-none") }}</span>
+    {%- else %}
+    <span class="sub">{{ shell.tr.n("overview-strip-disabled", "count", agents_disabled) }}{% if agents_unavailable > 0 %}<span class="status status--bad" style="margin-left:var(--space-2)">{{ shell.tr.n("overview-strip-key-invalid", "count", agents_unavailable) }}</span>{% endif %}</span>
+    {%- endif %}
+  </a>
+  <a href="{{ ws_url }}/usage">
+    <span class="k">{{ shell.tr.t("overview-usage-card") }} <span class="num">{{ quota.label }}</span></span>
+    <span class="v num">{{ quota_spent }} <small>/ {{ quota_total }}</small></span>
+    <div class="meter{% if !quota.tone.is_empty() %} meter--{{ quota.tone }}{% endif %}" role="img" aria-label="{{ quota.label }}"><i style="width:{{ quota.width }}%"></i></div>
+    <span class="sub">{{ quota.remaining }}{% if let Some(t) = quota.topup %} · {{ t }}{% endif %}</span>
+  </a>
+</div>
+
+{%- if pending_total() > 0 %}
+<section class="panel todo" id="pending-proposals" aria-labelledby="todo-h">
+  <div class="panel-head"><h2 id="todo-h">{{ shell.tr.t("overview-pending-title") }}</h2><span class="muted">{{ shell.tr.n("overview-proposals-pending", "count", pending_total()) }}</span></div>
+  <div class="panel-body">
+    <ul class="todo-list">
+      {%- for p in proposals %}
+      <li>
+        <div class="what"><strong>{{ shell.tr.t2("overview-proposal-title", "agent", p.agent_name, "kind", p.title) }}</strong>
+        {%- if !p.summary.is_empty() %}<span class="clamp">{{ p.summary }}</span>{% endif %}
+        <span>{{ shell.tr.t2("overview-proposal-meta", "name", p.requester, "date", p.expires) }}</span></div>
+        <div class="btn-row">
+          <a class="btn btn--sm" href="{{ ws_url }}/agents/{{ p.slug }}/schedules#proposals">{{ shell.tr.t("overview-proposal-view") }}<span class="visually-hidden"> {{ p.agent_name }}</span></a>
+          <form method="post" action="{{ ws_url }}/agents/{{ p.slug }}/proposals/{{ p.id }}/approve" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}"><input type="hidden" name="return" value="overview"><button class="btn btn--sm btn--primary" type="submit">{{ shell.tr.t("proposals-approve") }}<span class="visually-hidden"> {{ p.agent_name }}</span></button></form>
+        </div>
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
+{%- endif %}
+
+<div class="cols">
+  <section class="panel" aria-labelledby="recent-h">
+    <div class="panel-head"><h2 id="recent-h">{{ shell.tr.t("overview-agents-recent") }}</h2><a href="{{ ws_url }}/agents">{{ shell.tr.t("overview-agents-manage") }}</a></div>
+    <div class="panel-body">
+      {%- if recent_agents.is_empty() %}
+      <p class="muted">{{ shell.tr.t("overview-agents-none") }}</p>
+      {%- else %}
+      <ul class="rows">
+        {%- for a in recent_agents %}
+        {%- let (cls, key) = a.status() %}
+        <li><div><a class="name" href="{{ ws_url }}/agents/{{ a.slug }}">{{ a.name }}</a><div class="meta"><span class="mono">{{ a.model }}</span></div></div><span class="status status--{{ cls }}">{{ shell.tr.t(key) }}</span></li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
+    </div>
+  </section>
+
+  <section class="panel" id="upcoming" aria-labelledby="next-h">
+    <div class="panel-head"><h2 id="next-h">{{ shell.tr.t("overview-upcoming-title") }}</h2></div>
+    <div class="panel-body">
+      {%- if upcoming.is_empty() %}
+      <p class="muted">{{ shell.tr.t("overview-upcoming-none") }}</p>
+      {%- else %}
+      <ul class="rows">
+        {%- for s in upcoming %}
+        <li><div><span class="name num">{{ s.when }}</span> <span class="small muted mono">{{ s.timezone }}</span><div class="meta"><a href="{{ ws_url }}/agents/{{ s.slug }}/schedules">{{ s.agent_name }}</a> → {{ s.delivery }}</div></div></li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

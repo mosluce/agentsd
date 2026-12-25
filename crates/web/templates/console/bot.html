@@ -1,0 +1,47 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("bot-title") }}{% endblock %}
+{% block content %}
+{%- if let Some(bot) = info %}
+<div class="page-head"><div><h1>{{ shell.tr.t("bot-title") }}</h1></div></div>
+{%- if !alerts.is_empty() %}
+<div class="alerts">
+  {%- for a in alerts %}
+  <div class="alert alert--{{ a.tone }}"><span class="alert-icon" aria-hidden="true">{{ a.icon }}</span>
+  <div class="alert-body"><p class="alert-title">{{ a.title }}</p><p>{{ a.body }}</p>
+  {%- if let Some((label, href)) = a.action %}<p><a class="btn btn--small" href="{{ href }}">{{ label }}</a></p>{% endif -%}
+  </div></div>
+  {%- endfor %}
+</div>
+{%- endif %}
+{%- include "console/errors.html" %}
+<section class="card" aria-labelledby="bot-h" style="margin-bottom:var(--space-5)">
+  <div class="card-title"><div class="identity"><span class="avatar" aria-hidden="true">{{ initials }}</span><div><h2 id="bot-h" style="margin:0">{{ bot.bot_name }}</h2></div></div>
+  <span class="status status--{{ badge.status_class() }}">{{ badge.label }}</span></div>
+  {%- if connecting %}<p class="muted small">{{ shell.tr.t("bot-connecting-note") }}</p>{% endif %}
+  <dl class="kv">
+    <dt>{{ shell.tr.t("bot-status-label") }}</dt><dd><span class="status status--{{ badge.status_class() }}">{{ badge.label }}</span></dd>
+    <dt>{{ shell.tr.t("bot-token-label") }}</dt><dd class="mono">{{ bot.masked_token }}</dd>
+    <dt>{{ shell.tr.t("bot-user-id") }}</dt><dd class="mono">{{ bot.bot_user_id }}</dd>
+    <dt>{{ shell.tr.t("bot-app-id") }}</dt><dd class="mono">{{ bot.application_id }}</dd>
+    <dt>{{ shell.tr.t("bot-last-connected") }}</dt><dd>{% if let Some(at) = last_connected %}{{ at }}{% else %}{{ shell.tr.t("common-never") }}{% endif %}</dd>
+    <dt id="intent">{{ shell.tr.t("bot-intent-label") }}</dt><dd><div class="btn-row">
+      {%- if intent_on %}<span class="status status--ok">{{ shell.tr.t("bot-intent-on") }}</span>{% else %}<span class="status status--warn">{{ shell.tr.t("bot-intent-off") }}</span>{% endif %}
+      <form method="post" action="{{ ws_url }}/bot/recheck" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--small" type="submit">{{ shell.tr.t("bot-recheck") }}</button></form></div></dd>
+  </dl>
+</section>
+{%- include "console/invite.html" %}
+<section class="card narrow" id="token" aria-labelledby="replace-h" style="margin-bottom:var(--space-5)">
+  <h2 id="replace-h">{{ shell.tr.t("bot-replace-title") }}</h2>
+  {%- include "console/token_form.html" %}
+</section>
+{%- include "console/bot_trouble.html" %}
+<p><a class="btn btn--small btn--danger" href="{{ ws_url }}/bot/remove">{{ shell.tr.t("bot-remove-link") }}</a></p>
+{%- else %}
+<div class="page-head"><div><h1>{{ shell.tr.t("bot-title") }}</h1><p>{{ shell.tr.t("bot-intro") }}</p></div></div>
+<p><span class="status status--{{ badge.status_class() }}">{{ badge.label }}</span> · <a href="{{ ws_url }}/setup#create">{{ shell.tr.t("bot-first-time") }}</a></p>
+<section class="card narrow" id="token">
+  {%- include "console/errors.html" %}
+  {%- include "console/token_form.html" %}
+</section>
+{%- endif %}
+{% endblock %}

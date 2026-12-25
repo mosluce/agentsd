@@ -1,0 +1,122 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("settings-title") }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shell.tr.t("settings-title") }}</h1></div></div>
+{%- include "console/errors.html" %}
+{%- let name_error = errors.get("ws-name") %}
+<section class="card narrow" aria-labelledby="general-h" style="margin-bottom:var(--space-5)">
+  <h2 id="general-h">{{ shell.tr.t("settings-general") }}</h2>
+  <form method="post" action="{{ ws_url }}/settings" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    <div class="field{% if name_error.is_some() %} field--error{% endif %}"><label for="ws-name">{{ shell.tr.t("settings-field-name") }}</label>
+      <p class="hint" id="ws-name-hint">{% if owner %}{{ shell.tr.n("workspaces-field-name-hint", "max", max) }}{% else %}{{ shell.tr.t("common-error-owner-only") }}{% endif %}</p>
+      {%- if let Some(m) = name_error %}
+      <p class="field-error" id="ws-name-error">{{ shell.tr.msg(m) }}</p>
+      {%- endif %}
+      <input class="input" id="ws-name" name="name" maxlength="{{ max }}" value="{{ name }}"{% if !owner %} readonly{% endif %}{% if name_error.is_some() %} aria-invalid="true" aria-describedby="ws-name-hint ws-name-error"{% else %} aria-describedby="ws-name-hint"{% endif %}></div>
+    {%- if owner %}
+    <button class="btn" type="submit">{{ shell.tr.t("common-save") }}</button>
+    {%- endif %}
+  </form>
+  <dl class="kv" style="margin-top:var(--space-5)">
+    <dt>{{ shell.tr.t("settings-workspace-id") }}</dt><dd><span class="mono small">{{ ws_id }}</span><br><span class="muted small">{{ shell.tr.t("settings-workspace-id-hint") }}</span></dd>
+    <dt>{{ shell.tr.t("settings-created") }}</dt><dd>{{ created }}</dd>
+  </dl>
+</section>
+<section class="card narrow" id="model-keys" aria-labelledby="keys-h" style="margin-bottom:var(--space-5)">
+  <h2 id="keys-h">{{ shell.tr.t("settings-keys-title") }}</h2>
+  <p class="muted small">{{ shell.tr.t("settings-keys-intro") }}</p>
+  {%- for k in keys %}
+  {%- let key_error = errors.get(format!("key-{}", k.slug).as_str()) %}
+  <div class="key-block" style="margin-top:var(--space-5)">
+    <h3>{{ k.name }}</h3>
+    {%- if k.registered %}
+    <dl class="kv" style="margin-bottom:var(--space-4)">
+      <dt>{{ shell.tr.t("settings-key-hint") }}</dt><dd><span class="mono">{{ k.hint }}</span></dd>
+      <dt>{{ shell.tr.t("settings-key-by") }}</dt><dd>{{ k.by }}</dd>
+      <dt>{{ shell.tr.t("settings-key-at") }}</dt><dd>{{ k.at }}</dd>
+      <dt>{{ shell.tr.t("settings-key-status") }}</dt><dd>{% if k.valid %}<span class="status status--ok">{{ shell.tr.t("settings-key-status-valid") }}</span>{% else %}<span class="status status--bad">{{ shell.tr.t("settings-key-status-invalid") }}</span>{% if let Some(r) = k.reason %}<br><span class="muted small">{{ r }}</span>{% endif %}{% endif %}</dd>
+    </dl>
+    {%- else %}
+    <p class="muted">{{ shell.tr.t("settings-key-none") }}</p>
+    {%- endif %}
+    <form method="post" action="{{ ws_url }}/settings/model-keys/{{ k.slug }}" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+      <div class="field{% if key_error.is_some() %} field--error{% endif %}"><label for="key-{{ k.slug }}">{% if k.registered %}{{ shell.tr.t1("settings-key-field-replace", "provider", k.name.as_str()) }}{% else %}{{ shell.tr.t1("settings-key-field", "provider", k.name.as_str()) }}{% endif %}</label>
+        <p class="hint" id="key-{{ k.slug }}-hint">{{ shell.tr.t("settings-key-field-hint") }}</p>
+        {%- if let Some(m) = key_error %}
+        <p class="field-error" id="key-{{ k.slug }}-error">{{ shell.tr.msg(m) }}</p>
+        {%- endif %}
+        <input class="input input--mono" id="key-{{ k.slug }}" name="key" type="password" autocomplete="off" spellcheck="false"{% if key_error.is_some() %} aria-invalid="true" aria-describedby="key-{{ k.slug }}-hint key-{{ k.slug }}-error"{% else %} aria-describedby="key-{{ k.slug }}-hint"{% endif %}></div>
+      <div class="btn-row"><button class="btn" type="submit">{% if k.registered %}{{ shell.tr.t("settings-key-replace-submit") }}{% else %}{{ shell.tr.t("settings-key-register-submit") }}{% endif %}</button>
+      {%- if k.registered %}<a class="btn btn--danger" href="{{ ws_url }}/settings/model-keys/{{ k.slug }}/remove">{{ shell.tr.t("settings-key-remove") }}</a>{% endif %}</div>
+    </form>
+  </div>
+  {%- endfor %}
+</section>
+<section class="card narrow" id="default-agent" aria-labelledby="dm-h" style="margin-bottom:var(--space-5)">
+  <h2 id="dm-h">{{ shell.tr.t("settings-dm-title") }}</h2>
+  <p class="muted small">{{ shell.tr.t("settings-dm-intro") }}</p>
+  {%- let dm_error = errors.get("default-agent") %}
+  {%- if let Some(m) = dm_error %}
+  <p class="field-error" id="default-agent-error">{{ shell.tr.msg(m) }}</p>
+  {%- endif %}
+  <dl class="kv" style="margin-top:var(--space-4)"><dt>{{ shell.tr.t("settings-dm-current") }}</dt><dd>{% if let Some(n) = default_agent %}{{ n }}{% else %}<span class="muted">{{ shell.tr.t("settings-dm-none") }}</span>{% endif %}</dd></dl>
+  {%- if !owner %}
+  <p class="muted small" id="default-agent-owner-only" style="margin-top:var(--space-3)">{{ shell.tr.t("common-error-owner-only") }}</p>
+  {%- endif %}
+  {%- if owner %}
+  <form method="post" action="{{ ws_url }}/settings/default-agent" novalidate style="margin-top:var(--space-4)"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    <div class="field"><label for="default-agent-select">{{ shell.tr.t("settings-dm-field") }}</label>
+      <select class="input" id="default-agent-select" name="agent">
+        <option value=""{% if dm_selected.is_empty() %} selected{% endif %}>{{ shell.tr.t("settings-dm-none") }}</option>
+        {%- for o in dm_options %}
+        <option value="{{ o.0 }}"{% if o.0 == dm_selected %} selected{% endif %}>{{ o.1 }}</option>
+        {%- endfor %}
+      </select></div>
+    <button class="btn" type="submit">{{ shell.tr.t("common-save") }}</button>
+  </form>
+  {%- endif %}
+</section>
+<section class="card narrow" id="timezone" aria-labelledby="tz-h" style="margin-bottom:var(--space-5)">
+  <h2 id="tz-h">{{ shell.tr.t("settings-tz-title") }}</h2>
+  <p class="muted small">{{ shell.tr.t("settings-tz-intro") }}</p>
+  {%- let tz_error = errors.get("timezone") %}
+  {%- if let Some(m) = tz_error %}
+  <p class="field-error" id="timezone-error">{{ shell.tr.msg(m) }}</p>
+  {%- endif %}
+  <dl class="kv" style="margin-top:var(--space-4)"><dt>{{ shell.tr.t("settings-tz-current") }}</dt><dd>{% if let Some(tz) = timezone %}<span class="mono">{{ tz }}</span>{% else %}<span class="muted">{{ shell.tr.t("settings-tz-none") }}</span>{% endif %}</dd></dl>
+  {%- if can_edit_timezone %}
+  <form method="post" action="{{ ws_url }}/settings/timezone" novalidate style="margin-top:var(--space-4)"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    <div class="field{% if tz_error.is_some() %} field--error{% endif %}"><label for="timezone-select">{{ shell.tr.t("settings-tz-field") }}</label>
+      <select class="input input--mono" id="timezone-select" name="timezone"{% if tz_error.is_some() %} aria-invalid="true" aria-describedby="timezone-error"{% endif %}>
+        <option value=""{% if timezone.is_none() %} selected{% endif %}>{{ shell.tr.t("settings-tz-none") }}</option>
+        {%- for tz in timezones %}
+        <option value="{{ tz }}"{% if timezone.as_deref() == Some(*tz) %} selected{% endif %}>{{ tz }}</option>
+        {%- endfor %}
+      </select></div>
+    <button class="btn" type="submit">{{ shell.tr.t("common-save") }}</button>
+  </form>
+  {%- endif %}
+</section>
+<section class="card narrow" aria-labelledby="limits-h" style="margin-bottom:var(--space-5)">
+  <h2 id="limits-h">{{ shell.tr.t("settings-limits") }}</h2>
+  <dl class="kv"><dt>{{ shell.tr.t("settings-payer") }}</dt><dd>{% if is_payer %}{{ shell.tr.t("settings-payer-you") }}{% else %}{{ payer_name }}{% endif %}</dd><dt>{{ shell.tr.t("settings-limit-quota") }}</dt><dd class="num">{{ quota }}</dd><dt>{{ shell.tr.t("settings-limit-concurrency") }}</dt><dd class="num">{{ concurrency }}</dd></dl>
+  {%- if shared %}<p class="muted small" style="margin-top:var(--space-3)">{{ shell.tr.t("settings-limits-shared") }}</p>{% endif %}
+  <p class="muted small" style="margin-top:var(--space-3)">{{ shell.tr.t("settings-limits-note") }}</p>
+  {%- if let Some(e) = errors.get("payer") %}<p class="field-error" role="alert">{{ shell.tr.msg(e) }}</p>{% endif %}
+  {%- if can_take_over %}
+  <form method="post" action="{{ ws_url }}/settings/payer" novalidate style="margin-top:var(--space-4)"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    <p class="small">{{ shell.tr.t("settings-payer-take-over-help") }}</p>
+    <label class="check"><input type="checkbox" name="confirm" value="yes" required> {{ shell.tr.t("settings-payer-take-over-confirm") }}</label>
+    <button class="btn" type="submit">{{ shell.tr.t("settings-payer-take-over") }}</button>
+  </form>
+  {%- endif %}
+</section>
+<section class="danger-zone narrow" aria-labelledby="danger-h">
+  <h2 id="danger-h">{{ shell.tr.t("settings-danger-title") }}</h2>
+  {%- if owner %}
+  <div class="danger-row"><p>{{ shell.tr.t("settings-delete-hint") }}</p><a class="btn btn--danger" href="{{ ws_url }}/delete">{{ shell.tr.t("settings-delete-link") }}</a></div>
+  {%- else %}
+  <p class="muted">{{ shell.tr.t("settings-delete-owner-only") }}</p>
+  {%- endif %}
+</section>
+{% endblock %}

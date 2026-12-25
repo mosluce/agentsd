@@ -1,0 +1,4 @@
+{%- if let Some(f) = shell.flash %}
+<div class="alerts"><div class="alert alert--{{ f.tone }}" role="status"><span class="alert-icon" aria-hidden="true">{{ f.icon }}</span>
+<div class="alert-body"><p>{{ f.text }}</p></div></div></div>
+{%- endif %}

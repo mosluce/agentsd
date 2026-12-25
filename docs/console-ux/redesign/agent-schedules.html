@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>設計稿審閱：排程 · oh my agent</title>
+<link rel="stylesheet" href="redesign.css">
+<link rel="stylesheet" href="agent.css">
+</head>
+<body>
+<div class="mock-bar"><span>Mockup：Agent 頁，「排程」分頁</span><a href="index.html">回到 mockup 索引</a></div>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<div class="app">
+  <nav class="side" aria-label="工作區導覽">
+    <a class="wordmark" href="#"><span class="oh">oh</span>&nbsp;my agent</a>
+    <details class="menu ws"><summary aria-label="目前的工作區：SUPER 8 Studio，切換工作區"><span><span class="ws-name">SUPER 8 Studio</span><span class="ws-role">擁有者</span></span></summary></details>
+    <ul class="nav">
+      <li><a href="overview.html">總覽</a></li>
+      <li><a href="agents.html" aria-current="page">Agent<span class="count" aria-label="2 個待核准提案">2</span></a></li>
+      <li><a href="#">Discord bot</a></li>
+      <li><a href="#">伺服器與 role</a></li>
+      <li><a href="#">用量</a></li>
+    </ul>
+    <div class="nav-sep" role="presentation"></div>
+    <ul class="nav"><li><a href="#">成員</a></li><li><a href="#">設定</a></li></ul>
+    <div class="side-foot"><div class="me"><span class="avatar" aria-hidden="true">MO</span><span>demo</span></div></div>
+  </nav>
+
+  <main id="main" class="main" tabindex="-1"><div class="main-inner">
+    <p class="crumb"><a href="agents.html">Agent</a> / 設計稿審閱</p>
+    <div class="agent-head">
+      <div>
+        <h1>設計稿審閱 <span class="status status--ok">啟用中</span></h1>
+        <div class="agent-meta"><span class="mono">claude-opus-5-5</span><span>推理強度：高</span><span>本月 $6.83</span></div>
+      </div>
+      <div class="bind"><code>/agent bind agent:design-review</code><button class="btn btn--sm" type="button">複製</button></div>
+    </div>
+
+    <nav class="tabs" aria-label="Agent 分頁">
+      <a href="agent-settings.html">設定</a>
+      <a href="agent-tools.html">工具與權限</a>
+      <a href="agent-schedules.html" aria-current="page">排程<span class="count" aria-label="1 個待核准提案">1</span></a>
+      <a href="agent-advanced.html">進階</a>
+    </nav>
+
+    <section class="panel todo" aria-labelledby="prop-h">
+      <div class="panel-head"><h2 id="prop-h">待你核准的提案</h2><span class="muted">24 小時內未處理就會過期</span></div>
+      <div class="proposal">
+        <div class="proposal-top">
+          <div><strong>新增排程：每週三下午彙整設計稿的回饋意見</strong><span>小美 在 #設計回饋 提出，明天 17:12 過期</span></div>
+          <div class="btn-row"><button class="btn btn--sm" type="button">拒絕</button><button class="btn btn--sm btn--primary" type="button">核准</button></div>
+        </div>
+        <dl>
+          <dt>時間</dt><dd>每週三 14:00（Asia/Taipei），cron <code>0 14 * * 3</code></dd>
+          <dt>結果送到</dt><dd>#設計回饋</dd>
+          <dt>下一次執行</dt><dd>11 月 11 日 14:00</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="sched-h">
+      <div class="panel-head">
+        <div><h2 id="sched-h">排程</h2><p class="muted" style="font-size:var(--t-sm)">已使用 1／10 個。在這裡的變更會立即生效。</p></div>
+        <a class="btn btn--sm btn--primary" href="#">新增排程</a>
+      </div>
+      <div class="table-wrap">
+        <table class="table table--stack sched-table">
+          <thead><tr><th scope="col">排程</th><th scope="col">結果送到</th><th scope="col">狀態</th><th scope="col">下一次</th><th scope="col"><span class="visually-hidden">操作</span></th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">提醒大家上傳本週設計稿<span class="sub">每週五 17:00（Asia/Tokyo）</span></th>
+              <td data-label="結果送到">#設計回饋</td>
+              <td data-label="狀態"><span class="status status--ok">啟用中</span><span class="sub">尚未執行</span></td>
+              <td data-label="下一次">11 月 7 日 17:00</td>
+              <td class="actions"><div class="btn-row" style="justify-content:flex-end"><a class="btn btn--sm btn--quiet" href="#">編輯</a><a class="btn btn--sm btn--quiet" href="#">暫停</a><a class="btn btn--sm btn--quiet" href="#">立即執行</a></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p style="margin-top:var(--s5)"><a href="#">提案紀錄（最近 30 天）</a></p>
+  </div></main>
+</div>
+</body>
+</html>

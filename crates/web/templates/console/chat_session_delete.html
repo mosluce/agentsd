@@ -1,0 +1,16 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t1("chat-delete-title", "name", name) }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shell.tr.t1("chat-delete-title", "name", name) }}</h1></div></div>
+<section class="card narrow">
+{%- include "console/errors.html" %}
+<p>{{ shell.tr.t1("chat-delete-body", "agent", agent_slug) }}</p>
+{%- if errors.is_empty() %}
+<form method="post" action="{{ action }}" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+  <div class="btn-row" id="delete"><button class="btn btn--danger" type="submit">{{ shell.tr.t("chat-delete-submit") }}</button><a class="btn btn--ghost" href="{{ cancel }}">{{ shell.tr.t("common-cancel") }}</a></div>
+</form>
+{%- else %}
+<div class="btn-row" id="delete"><a class="btn btn--ghost" href="{{ cancel }}">{{ shell.tr.t("common-back") }}</a></div>
+{%- endif %}
+</section>
+{% endblock %}

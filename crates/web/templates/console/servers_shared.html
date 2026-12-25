@@ -1,0 +1,37 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("servers-title") }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shell.tr.t("servers-title") }}</h1><p>{{ shell.tr.t("servers-shared-intro") }}</p></div></div>
+{%- include "console/errors.html" %}
+<section class="card narrow" id="install" aria-labelledby="install-h" style="margin-bottom:var(--space-6)">
+  <h2 id="install-h">{{ shell.tr.t("servers-install-title") }}</h2>
+  {%- if capacity_full %}
+  <div class="alert alert--warning"><span class="alert-icon" aria-hidden="true">!</span>
+  <div class="alert-body"><p class="alert-title">{{ shell.tr.t("servers-capacity-title") }}</p><p>{{ shell.tr.t("servers-capacity-body") }}</p>
+  <p><a class="btn btn--small" href="{{ ws_url }}/bot#own-bot">{{ shell.tr.t("servers-capacity-own-bot") }}</a></p></div></div>
+  {%- else %}
+  <p>{{ shell.tr.t("servers-install-intro") }}</p>
+  <p><a class="btn btn--primary" href="{{ ws_url }}/discord/install">{{ shell.tr.t("servers-install-button") }}</a></p>
+  <p class="muted small">{{ shell.tr.t("servers-install-hint") }}</p>
+  {%- endif %}
+</section>
+<section aria-labelledby="claims-h" style="margin-bottom:var(--space-6)">
+  <h2 id="claims-h">{{ shell.tr.t("servers-claimed-title") }}</h2>
+  {%- if claims.is_empty() %}
+  <div class="card narrow"><h3>{{ shell.tr.t("servers-claimed-empty-title") }}</h3><p>{{ shell.tr.t("servers-claimed-empty-body") }}</p></div>
+  {%- else %}
+  <p class="muted">{{ shell.tr.t("servers-claimed-intro") }}</p>
+  <div class="table-wrap"><table class="table table--stack">
+    <thead><tr><th scope="col">{{ shell.tr.t("servers-col-name") }}</th><th scope="col">{{ shell.tr.t("servers-col-id") }}</th><th scope="col">{{ shell.tr.t("servers-col-status") }}</th><th scope="col">{{ shell.tr.t("servers-col-added") }}</th><th scope="col"><span class="visually-hidden">{{ shell.tr.t("servers-col-actions") }}</span></th></tr></thead>
+    <tbody>
+    {%- for g in claims %}
+      <tr><th scope="row">{{ g.name }}</th><td class="mono" data-label="{{ shell.tr.t("servers-col-id") }}">{{ g.id }}</td>
+      <td data-label="{{ shell.tr.t("servers-col-status") }}">{% if g.present %}<span class="status status--ok">{{ shell.tr.t("servers-bot-present") }}</span>{% else %}<span class="status status--idle">{{ shell.tr.t("servers-shared-bot-absent") }}</span>{% endif %}</td>
+      <td data-label="{{ shell.tr.t("servers-col-added") }}">{{ g.claimed_at }}</td>
+      <td class="actions"><a class="btn btn--small" href="{{ ws_url }}/servers/{{ g.id }}/remove">{{ shell.tr.t("servers-release-link") }}<span class="visually-hidden"> {{ g.name }}</span></a></td></tr>
+    {%- endfor %}
+    </tbody></table></div>
+  {%- endif %}
+</section>
+{%- include "console/roles.html" %}
+{% endblock %}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>設計稿審閱：工具與權限 · oh my agent</title>
+<link rel="stylesheet" href="redesign.css">
+<link rel="stylesheet" href="agent.css">
+</head>
+<body>
+<div class="mock-bar"><span>Mockup：Agent 頁，「工具與權限」分頁</span><a href="index.html">回到 mockup 索引</a></div>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<div class="app">
+  <nav class="side" aria-label="工作區導覽">
+    <a class="wordmark" href="#"><span class="oh">oh</span>&nbsp;my agent</a>
+    <details class="menu ws"><summary aria-label="目前的工作區：SUPER 8 Studio，切換工作區"><span><span class="ws-name">SUPER 8 Studio</span><span class="ws-role">擁有者</span></span></summary></details>
+    <ul class="nav">
+      <li><a href="overview.html">總覽</a></li>
+      <li><a href="agents.html" aria-current="page">Agent<span class="count" aria-label="2 個待核准提案">2</span></a></li>
+      <li><a href="#">Discord bot</a></li>
+      <li><a href="#">伺服器與 role</a></li>
+      <li><a href="#">用量</a></li>
+    </ul>
+    <div class="nav-sep" role="presentation"></div>
+    <ul class="nav"><li><a href="#">成員</a></li><li><a href="#">設定</a></li></ul>
+    <div class="side-foot"><div class="me"><span class="avatar" aria-hidden="true">MO</span><span>demo</span></div></div>
+  </nav>
+
+  <main id="main" class="main" tabindex="-1"><div class="main-inner">
+    <p class="crumb"><a href="agents.html">Agent</a> / 設計稿審閱</p>
+    <div class="agent-head">
+      <div>
+        <h1>設計稿審閱 <span class="status status--ok">啟用中</span></h1>
+        <div class="agent-meta"><span class="mono">claude-opus-5-5</span><span>推理強度：高</span><span>本月 $6.83</span></div>
+      </div>
+      <div class="bind"><code>/agent bind agent:design-review</code><button class="btn btn--sm" type="button">複製</button></div>
+    </div>
+
+    <nav class="tabs" aria-label="Agent 分頁">
+      <a href="agent-settings.html">設定</a>
+      <a href="agent-tools.html" aria-current="page">工具與權限</a>
+      <a href="agent-schedules.html">排程<span class="count" aria-label="1 個待核准提案">1</span></a>
+      <a href="agent-advanced.html">進階</a>
+    </nav>
+
+    <form class="rows-form" action="#" method="post">
+      <div class="row">
+        <div><span class="row-label">網路存取</span><p class="row-hint">Agent 執行指令的 sandbox 能不能連到網際網路。</p></div>
+        <div class="row-control opts">
+          <label class="opt-row"><input type="radio" name="network" checked><div><strong>無網路（建議）</strong><span>工具無法連到網際網路。</span></div></label>
+          <label class="opt-row"><input type="radio" name="network"><div><strong>允許連到網際網路</strong><span>可以下載套件與呼叫外部服務，但仍無法連到其他 Agent 或平台內部服務。</span></div></label>
+        </div>
+      </div>
+      <div class="row">
+        <div><span class="row-label">連接器 <span class="opt">選填</span></span><p class="row-hint">讓 Agent 讀寫外部服務。勾選並儲存後，到已綁定的 channel 完成授權。</p></div>
+        <div class="row-control">
+          <ul class="conns">
+            <li><input type="checkbox" id="c-drive" checked><label class="what" for="c-drive"><strong>Google Drive</strong><span>在 channel 執行 /drive connect 授權</span></label><span class="status status--ok">已授權</span></li>
+            <li><input type="checkbox" id="c-cal"><label class="what" for="c-cal"><strong>Google Calendar</strong><span>在 channel 執行 /calendar connect 授權</span></label><span class="status status--idle">未啟用</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="row">
+        <div><span class="row-label">排程工具</span><p class="row-hint">Agent 在對話中能不能管理自己的排程。</p></div>
+        <div class="row-control">
+          <label class="switch-row"><input type="checkbox" checked><div>讓 Agent 協助管理排程<span>可以查看與暫停自己的排程，並提出新增或修改的提案；提案要由管理者核准才會生效。</span></div></label>
+        </div>
+      </div>
+      <div class="savebar"><span class="muted">只會儲存這個分頁的欄位。</span><a class="btn" href="#">取消</a><button class="btn btn--primary" type="submit">儲存工具與權限</button></div>
+    </form>
+  </div></main>
+</div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Python packages installed from PyPI into the tool image (system
+# site-packages, at build time). Every package, transitive ones included, is
+# pinned and installed with --no-deps, so a build never pulls an unpinned
+# version. Pick versions released at least two weeks earlier.
+#
+# matplotlib comes from PyPI rather than Debian: bookworm's python3-matplotlib
+# pulls in Tk, scipy, sympy, gcc and libboost-dev (~900 MB more per layer);
+# these wheels add ~170 MB.
+contourpy==1.3.3
+cycler==0.12.1
+fonttools==4.68.0
+kiwisolver==1.5.1
+matplotlib==3.11.2
+numpy==2.4.6
+packaging==26.3
+pillow==13.0.0
+pyparsing==3.3.3
+python-dateutil==2.9.0.post0
+six==1.17.0

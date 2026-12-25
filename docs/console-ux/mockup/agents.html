@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Agents · Agents</title>
+<link rel="stylesheet" href="console.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="app-header">
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">A</span>Agents</a>
+  <details class="menu menu--left">
+    <summary aria-label="Current workspace: Acme Studio"><span class="label">Acme Studio</span></summary>
+    <div class="menu-panel">
+      <div class="menu-meta">Switch workspace</div>
+      <ul>
+        <li><a href="overview.html" aria-current="true">Acme Studio</a></li>
+        <li><a href="workspaces.html">Kenji's Lab</a></li>
+      </ul>
+      <hr>
+      <ul><li><a href="workspace-new.html">+ Create a new workspace</a></li></ul>
+    </div>
+  </details>
+  <span class="header-spacer"></span>
+  <details class="menu">
+    <summary aria-label="Language: English"><span class="label">English</span></summary>
+    <div class="menu-panel">
+      <form method="post" action="/console/lang">
+        <input type="hidden" name="csrf" value="mock">
+        <input type="hidden" name="next" value="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/">
+        <ul><li><button type="submit" name="lang" value="en" lang="en" aria-current="true">English</button></li><li><button type="submit" name="lang" value="zh-Hant" lang="zh-Hant">繁體中文</button></li><li><button type="submit" name="lang" value="ja" lang="ja">日本語</button></li></ul>
+      </form>
+    </div>
+  </details>
+  <details class="menu menu--account">
+    <summary aria-label="Account"><span class="avatar avatar--sm" aria-hidden="true">MC</span><span class="label">Mei Chen</span></summary>
+    <div class="menu-panel">
+      <div class="menu-meta">Signed in as Mei Chen<br>User ID 284019573920184321</div>
+      <hr>
+      <form method="post" action="/console/logout"><input type="hidden" name="csrf" value="mock">
+        <button type="submit" formaction="login.html" formmethod="get">Sign out</button></form>
+    </div>
+  </details>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="Workspace navigation">
+  <ul class="nav">
+    <li><a href="overview.html">Overview</a></li><li><a href="agents.html" aria-current="page">Agents</a></li><li><a href="bot.html">Discord bot<span class="nav-extra tone-success"><span class="dot" aria-hidden="true"></span><span class="visually-hidden">Connected</span></span></a></li><li><a href="servers.html">Servers &amp; roles</a></li><li><a href="usage.html">Usage</a></li><li><a href="members.html">Members</a></li><li><a href="settings.html">Settings</a></li>
+  </ul>
+</nav>
+<main id="main" class="main" tabindex="-1"><div class="main-inner">
+<p class="mock-note">Mockup: agents with problems sort first; disable is a direct POST with an undo button in the flash.</p>
+<div class="page-head"><div><h1>Agents</h1></div><a class="btn btn--primary" href="agent-new.html">Create agent</a></div>
+<div class="alerts"><div class="alert alert--success" role="status"><span class="alert-icon" aria-hidden="true">✓</span>
+<div class="alert-body"><p>Research Bot is disabled. It won't reply or run schedules. <form method="post" action="#" novalidate class="inline"><input type="hidden" name="csrf" value="mock"><button class="btn btn--small" type="submit">Enable</button></form></p></div></div></div>
+<div class="table-wrap"><table class="table table--stack">
+<thead><tr><th scope="col">Agent</th><th scope="col">Model</th><th scope="col">Network</th><th scope="col">Status</th><th scope="col" class="r">This month</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+<tbody><tr>
+<th scope="row"><a href="agent-edit.html">Translator</a><span class="sub mono">ID: translator</span></th>
+<td data-label="Model"><span class="mono small">claude-haiku-4-5</span><span class="sub">Low</span></td>
+<td data-label="Network">None</td>
+<td data-label="Status"><span class="badge badge--danger">Model unavailable</span></td>
+<td class="r num" data-label="This month">$0.00</td>
+<td class="actions"><div class="btn-row"><a class="btn btn--small" href="agent-edit.html">Edit<span class="visually-hidden"> Translator</span></a>
+<form method="post" action="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/agents/translator/disable" novalidate class="inline"><input type="hidden" name="csrf" value="mock"><button class="btn btn--small btn--ghost" type="submit">Disable<span class="visually-hidden"> Translator</span></button></form></div></td>
+</tr><tr>
+<th scope="row"><a href="agent-edit.html">Ops Assistant</a><span class="sub mono">ID: ops</span></th>
+<td data-label="Model"><span class="mono small">claude-opus-5-5</span><span class="sub">Medium</span></td>
+<td data-label="Network">None</td>
+<td data-label="Status"><span class="badge badge--success">Active</span></td>
+<td class="r num" data-label="This month">$13.30</td>
+<td class="actions"><div class="btn-row"><a class="btn btn--small" href="agent-edit.html">Edit<span class="visually-hidden"> Ops Assistant</span></a>
+<form method="post" action="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/agents/ops/disable" novalidate class="inline"><input type="hidden" name="csrf" value="mock"><button class="btn btn--small btn--ghost" type="submit">Disable<span class="visually-hidden"> Ops Assistant</span></button></form></div></td>
+</tr><tr>
+<th scope="row"><a href="agent-edit.html">Research Bot</a><span class="sub mono">ID: research</span></th>
+<td data-label="Model"><span class="mono small">claude-sonnet-5-5</span><span class="sub">Extra high</span></td>
+<td data-label="Network">Internet</td>
+<td data-label="Status"><span class="badge badge--neutral">Disabled</span></td>
+<td class="r num" data-label="This month">$0.00</td>
+<td class="actions"><div class="btn-row"><a class="btn btn--small" href="agent-edit.html">Edit<span class="visually-hidden"> Research Bot</span></a>
+<form method="post" action="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/agents/research/enable" novalidate class="inline"><input type="hidden" name="csrf" value="mock"><button class="btn btn--small btn--ghost" type="submit">Enable<span class="visually-hidden"> Research Bot</span></button></form></div></td>
+</tr><tr>
+<th scope="row"><a href="agent-edit.html">Writing Helper</a><span class="sub mono">ID: writer</span></th>
+<td data-label="Model"><span class="mono small">claude-sonnet-5-5</span><span class="sub">High</span></td>
+<td data-label="Network">Internet</td>
+<td data-label="Status"><span class="badge badge--success">Active</span></td>
+<td class="r num" data-label="This month">$21.80</td>
+<td class="actions"><div class="btn-row"><a class="btn btn--small" href="agent-edit.html">Edit<span class="visually-hidden"> Writing Helper</span></a>
+<form method="post" action="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/agents/writer/disable" novalidate class="inline"><input type="hidden" name="csrf" value="mock"><button class="btn btn--small btn--ghost" type="submit">Disable<span class="visually-hidden"> Writing Helper</span></button></form></div></td>
+</tr></tbody></table></div>
+</div></main>
+</div>
+<footer class="footer">
+  <a href="#">Documentation</a>
+  <span>Version 0.4.0</span>
+</footer>
+</body>
+</html>

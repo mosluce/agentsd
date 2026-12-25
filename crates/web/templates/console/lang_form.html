@@ -1,0 +1,9 @@
+<form method="post" action="/console/lang">
+  <input type="hidden" name="csrf" value="{{ shell.csrf }}">
+  <input type="hidden" name="next" value="{{ shell.path }}">
+  <ul>
+    {%- for l in shell.langs %}
+    <li><button type="submit" name="lang" value="{{ l.code }}" lang="{{ l.code }}"{% if l.current %} aria-current="true"{% endif %}>{{ l.name }}</button></li>
+    {%- endfor %}
+  </ul>
+</form>

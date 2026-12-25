@@ -1,0 +1,62 @@
+<title>oh my agent 改版</title>
+<link rel="stylesheet" href="redesign.css">
+<style>
+  .idx { max-width: 44rem; margin: 0 auto; padding: var(--s7) var(--s4); }
+  .idx h1 { font-family: var(--font-display); font-size: var(--t-xl); margin: var(--s3) 0 var(--s4); }
+  .idx h2 { font-size: var(--t-md); margin: var(--s6) 0 var(--s3); }
+  .idx p, .idx li { color: var(--ink-muted); }
+  .idx ul { padding-left: 1.2rem; }
+  .idx li + li { margin-top: var(--s2); }
+  .pages { list-style: none; padding: 0 !important; display: grid; gap: var(--s2); }
+  .pages a { display: block; padding: var(--s3) var(--s4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-control); text-decoration: none; color: var(--ink); font-weight: 600; }
+  .pages a span { display: block; font-weight: 400; font-size: var(--t-sm); color: var(--ink-muted); }
+  .pages a:hover { border-color: var(--pine); }
+  .swatches { display: flex; flex-wrap: wrap; gap: var(--s2); list-style: none; padding: 0 !important; }
+  .swatches li { display: flex; align-items: center; gap: var(--s2); font-size: var(--t-sm); margin: 0 !important; }
+  .swatches i { width: 1.5rem; height: 1.5rem; border-radius: 6px; border: 1px solid var(--line); }
+</style>
+<main class="idx" lang="zh-Hant">
+  <a class="wordmark" href="#"><span class="oh">oh</span>&nbsp;my agent</a>
+  <h1>介面改版提案</h1>
+  <p>用 frontend-design skill 的流程重新設計 Landing page 和 console。先確認方向，再套用到 <code>crates/web/templates</code>。系統切到深色模式時，這些頁面也會跟著切換。</p>
+
+  <h2>頁面</h2>
+  <ul class="pages">
+    <li><a href="landing.html">Landing page<span>Hero 用一段實際的 thread 呈現產品：提及 bot，Agent 在 sandbox 執行指令，再排程貼回結果</span></a></li>
+    <li><a href="overview.html">Console 總覽<span>狀態列先回答「一切正常嗎」，待核准的提案放在最上面</span></a></li>
+    <li><a href="agents.html">Agent 列表<span>篩選、狀態用圓點加文字，問題列直接附上修正連結</span></a></li>
+  </ul>
+
+  <h2>Agent 頁改版提案（11 月 5 日）</h2>
+  <p>建立與編輯 Agent 原本是一整頁長捲動。改成固定的 Agent 頁首加四個分頁，每個分頁有自己的網址與表單；建立時只問必要的四項。</p>
+  <ul class="pages">
+    <li><a href="agent-settings.html">設定<span>名稱、ID、模型、推理強度、指示；左右兩欄，推理強度改成一排小按鈕</span></a></li>
+    <li><a href="agent-tools.html">工具與權限<span>網路、連接器（一行一個，右側顯示授權狀態）、排程工具</span></a></li>
+    <li><a href="agent-schedules.html">排程<span>待核准提案在上，排程列表在下；分頁上顯示待核准數量</span></a></li>
+    <li><a href="agent-advanced.html">進階<span>資源上限與危險區（停用、刪除）</span></a></li>
+    <li><a href="agent-new.html">建立 Agent<span>只填名稱、ID、模型、指示，其他用預設值，建立後再調整</span></a></li>
+  </ul>
+
+  <h2>設計系統</h2>
+  <ul class="swatches">
+    <li><i style="background:#f4f6f3"></i>紙 #F4F6F3</li>
+    <li><i style="background:#14211c"></i>墨 #14211C</li>
+    <li><i style="background:#1f5e4b"></i>松綠 #1F5E4B</li>
+    <li><i style="background:#123a2f"></i>深松 #123A2F</li>
+    <li><i style="background:#f2c14e"></i>金盞 #F2C14E</li>
+  </ul>
+  <ul>
+    <li>字型：Bricolage Grotesque（OFL，自己 host，41KB）用在 wordmark、標題、數字；內文用系統字型，繁中和日文顯示正常。</li>
+    <li>金盞黃只用在三個地方：提及 bot、待你處理的事項、鍵盤 focus。</li>
+    <li>圓角分三層：面板 14px、控制項 8px、計數徽章用膠囊形。不再整頁都是同樣的卡片。</li>
+    <li>動畫只有一處：Landing 的 thread 在載入時依序出現。系統設定減少動態效果時會關閉。</li>
+  </ul>
+
+  <h2>跟現在版本的差別</h2>
+  <ul>
+    <li>主色從靛藍改成松綠，避開 Discord 的 blurple，也擺脫常見的 SaaS 模板感。</li>
+    <li>工作區切換從頂端 header 移到側欄最上方，導覽和它的範圍放在一起。語言切換和登出移到側欄底部。</li>
+    <li>總覽原本是三張只有連結的卡片，改成狀態列、待辦提案、最近修改的 Agent、接下來的排程。</li>
+    <li>Landing 的功能介紹從五張相同的卡片，改成清單，每項附上實際的指令或設定值。</li>
+  </ul>
+</main>

@@ -1,0 +1,24 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("security-title") }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 id="security-h">{{ shell.tr.t("security-title") }}</h1><p>{{ shell.tr.t("security-intro") }}</p></div></div>
+{%- include "console/errors.html" %}
+{%- if owner %}
+{%- if rows.is_empty() %}
+<section class="card"><p class="muted">{{ shell.tr.t("security-empty") }}</p></section>
+{%- else %}
+<div class="table-wrap"><table class="table table--stack" id="security-events">
+<thead><tr><th scope="col">{{ shell.tr.t("security-col-time") }}</th><th scope="col">{{ shell.tr.t("security-col-event") }}</th><th scope="col">{{ shell.tr.t("security-col-actor") }}</th><th scope="col">{{ shell.tr.t("security-col-subject") }}</th><th scope="col">{{ shell.tr.t("security-col-ip") }}</th></tr></thead>
+<tbody>
+{%- for r in rows %}
+<tr><th scope="row" class="date"><time datetime="{{ r.at_iso }}">{{ r.at }}</time></th>
+<td data-label="{{ shell.tr.t("security-col-event") }}"><strong>{{ r.kind }}</strong>{% if let Some(d) = r.detail %}<span class="sub">{{ d }}</span>{% endif %}</td>
+<td data-label="{{ shell.tr.t("security-col-actor") }}" style="overflow-wrap:anywhere">{% if let Some(a) = r.actor %}{{ a }}{% if let Some(id) = r.actor_id %}<span class="sub mono">{{ id }}</span>{% endif %}{% else %}—{% endif %}</td>
+<td class="mono small" data-label="{{ shell.tr.t("security-col-subject") }}" style="overflow-wrap:anywhere">{% if let Some(s) = r.subject %}{{ s }}{% else %}—{% endif %}</td>
+<td class="mono small" data-label="{{ shell.tr.t("security-col-ip") }}" style="overflow-wrap:anywhere">{% if let Some(ip) = r.ip %}{{ ip }}{% else %}—{% endif %}</td></tr>
+{%- endfor %}
+</tbody></table></div>
+{%- endif %}
+<p class="muted small" style="margin-top:var(--space-4)">{{ shell.tr.t("security-note") }} {{ shell.tr.t("common-utc-note") }}</p>
+{%- endif %}
+{% endblock %}

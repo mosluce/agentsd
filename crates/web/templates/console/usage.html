@@ -1,0 +1,118 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("usage-title") }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shell.tr.t("usage-title") }}</h1></div></div>
+{%- if invalid_month %}
+<div class="alerts"><div class="alert alert--info" role="status"><span class="alert-icon" aria-hidden="true">i</span>
+<div class="alert-body"><p>{{ shell.tr.t("usage-month-invalid") }}</p></div></div></div>
+{%- endif %}
+{%- if !alerts.is_empty() %}
+<div class="alerts">
+  {%- for a in alerts %}
+  <div class="alert alert--{{ a.tone }}"><span class="alert-icon" aria-hidden="true">{{ a.icon }}</span>
+  <div class="alert-body"><p class="alert-title">{{ a.title }}</p><p>{{ a.body }}</p>
+  {%- if a.quota_exhausted() %}{% if let Some(url) = support_url %}<p><a class="btn btn--small" href="{{ url }}" target="_blank" rel="noopener">{{ shell.tr.t("common-contact-operator") }}<span class="visually-hidden"> {{ shell.tr.t("common-opens-new-tab") }}</span></a></p>{% endif %}{% endif -%}
+  </div></div>
+  {%- endfor %}
+</div>
+{%- endif %}
+<form method="get" action="{{ ws_url }}/usage" class="btn-row" style="margin-bottom:var(--space-5)">
+  {%- if let Some(p) = prev %}<a class="btn btn--small" href="{{ ws_url }}/usage?month={{ p }}">‹ {{ shell.tr.t("usage-prev-month") }}</a>{% else %}<span class="btn btn--small" aria-disabled="true">‹ {{ shell.tr.t("usage-prev-month") }}</span>{% endif %}
+  <label for="month" class="visually-hidden">{{ shell.tr.t("usage-month-label") }}</label>
+  <select class="select" id="month" name="month" style="width:auto">{% for m in months %}<option value="{{ m }}"{% if m.as_str() == month.as_str() %} selected{% endif %}>{{ m }}</option>{% endfor %}</select>
+  <button class="btn btn--small" type="submit">{{ shell.tr.t("usage-month-submit") }}</button>
+  {%- if let Some(n) = next %}<a class="btn btn--small" href="{{ ws_url }}/usage?month={{ n }}">{{ shell.tr.t("usage-next-month") }} ›</a>{% else %}<span class="btn btn--small" aria-disabled="true">{{ shell.tr.t("usage-next-month") }} ›</span>{% endif %}
+</form>
+{%- if let Some(quota) = quota %}
+<section class="card" aria-labelledby="quota-h" style="margin-bottom:var(--space-5)">
+  <h2 id="quota-h">{{ shell.tr.t("usage-quota-title") }}</h2>
+  {%- include "console/quota.html" %}
+  <p class="muted small" style="margin-top:var(--space-3)">{{ shell.tr.t("usage-quota-platform-only") }}</p>
+</section>
+{%- endif %}
+{%- if let Some(t) = month_total %}
+<p class="big-number" style="margin-bottom:var(--space-5)">{{ t }}</p>
+{%- endif %}
+{%- for sec in sections %}
+<section aria-labelledby="by-agent-{{ sec.id }}-h" id="usage-{{ sec.id }}" style="margin-bottom:var(--space-5)">
+  <h2 id="by-agent-{{ sec.id }}-h">{{ sec.title }}</h2>
+  <p class="muted small">{{ sec.intro }}</p>
+  {%- if sec.rows.is_empty() %}
+  <p class="muted">{{ sec.empty }}</p>
+  {%- else %}
+  <div class="table-wrap" role="region" aria-label="{{ sec.title }} — {{ month }}" tabindex="0">
+  <table class="table table--sticky">
+    <thead><tr><th scope="col">{{ shell.tr.t("usage-col-agent") }}</th><th scope="col" class="r">{{ shell.tr.t("usage-col-calls") }}</th><th scope="col" class="r">{{ shell.tr.t("usage-col-input") }}</th><th scope="col" class="r">{{ shell.tr.t("usage-col-output") }}</th><th scope="col" class="r">{{ shell.tr.t("usage-col-cache-write") }}</th><th scope="col" class="r">{{ shell.tr.t("usage-col-cache-read") }}</th>{% if sec.show_cost %}<th scope="col" class="r">{{ shell.tr.t("usage-col-cost") }}</th>{% endif %}</tr></thead>
+    <tbody>
+    {%- for r in sec.rows %}
+    <tr><th scope="row">{{ r.name }}{% if let Some(s) = r.slug %}<span class="sub mono">{{ s }}</span>{% endif %}</th>
+    <td class="r num">{{ r.calls }}</td><td class="r num"><abbr title="{{ r.input.full }}">{{ r.input.short }}</abbr></td><td class="r num"><abbr title="{{ r.output.full }}">{{ r.output.short }}</abbr></td><td class="r num"><abbr title="{{ r.cache_write.full }}">{{ r.cache_write.short }}</abbr></td><td class="r num"><abbr title="{{ r.cache_read.full }}">{{ r.cache_read.short }}</abbr></td>{% if sec.show_cost %}<td class="r num">{{ r.cost }}</td>{% endif %}</tr>
+    {%- endfor %}
+    </tbody>
+    <tfoot><tr><th scope="row">{{ sec.total.name }}</th><td class="r num">{{ sec.total.calls }}</td><td class="r num"><abbr title="{{ sec.total.input.full }}">{{ sec.total.input.short }}</abbr></td><td class="r num"><abbr title="{{ sec.total.output.full }}">{{ sec.total.output.short }}</abbr></td><td class="r num"><abbr title="{{ sec.total.cache_write.full }}">{{ sec.total.cache_write.short }}</abbr></td><td class="r num"><abbr title="{{ sec.total.cache_read.full }}">{{ sec.total.cache_read.short }}</abbr></td>{% if sec.show_cost %}<td class="r num">{{ sec.total.cost }}</td>{% endif %}</tr></tfoot>
+  </table></div>
+  {%- endif %}
+</section>
+{%- endfor %}
+{%- if let Some(l) = line %}
+<section aria-labelledby="line-push-h" id="push-usage" style="margin-bottom:var(--space-5)">
+  <h2 id="line-push-h">{{ shell.tr.t("line-usage-title") }}</h2>
+  <p class="muted small">{{ shell.tr.t("line-usage-intro") }}</p>
+  {%- if l.rows.is_empty() %}
+  <p class="muted">{{ l.empty }}</p>
+  {%- else %}
+  <div class="table-wrap" role="region" aria-label="{{ shell.tr.t("line-usage-title") }} — {{ month }}" tabindex="0">
+  <table class="table table--sticky">
+    <thead><tr><th scope="col">{{ shell.tr.t("usage-col-agent") }}</th><th scope="col" class="r">{{ shell.tr.t("line-usage-col-pushes") }}</th><th scope="col" class="r">{{ shell.tr.t("line-usage-col-messages") }}</th><th scope="col" class="r">{{ shell.tr.t("line-usage-col-recipients") }}</th></tr></thead>
+    <tbody>
+    {%- for r in l.rows %}
+    <tr><th scope="row">{{ r.name }}{% if let Some(s) = r.slug %}<span class="sub mono">{{ s }}</span>{% endif %}</th><td class="r num">{{ r.pushes }}</td><td class="r num">{{ r.messages }}</td><td class="r num">{{ r.recipients }}</td></tr>
+    {%- endfor %}
+    </tbody>
+    <tfoot><tr><th scope="row">{{ l.total.name }}</th><td class="r num">{{ l.total.pushes }}</td><td class="r num">{{ l.total.messages }}</td><td class="r num">{{ l.total.recipients }}</td></tr></tfoot>
+  </table></div>
+  {%- endif %}
+</section>
+{%- endif %}
+<section aria-labelledby="runs-h" id="run-list" style="margin-bottom:var(--space-5)">
+  <h2 id="runs-h">{{ shell.tr.t("usage-runs-title") }}</h2>
+  <p class="muted small">{{ shell.tr.t("usage-runs-intro") }}</p>
+  {%- if runs.invalid_agent %}
+  <div class="alerts"><div class="alert alert--info" role="status"><span class="alert-icon" aria-hidden="true">i</span>
+  <div class="alert-body"><p>{{ shell.tr.t("usage-runs-agent-invalid") }}</p></div></div></div>
+  {%- endif %}
+  <form method="get" action="{{ ws_url }}/usage" class="btn-row" style="margin-bottom:var(--space-3)">
+    <input type="hidden" name="month" value="{{ month }}">
+    <label for="run-agent" class="visually-hidden">{{ shell.tr.t("usage-runs-agent-label") }}</label>
+    <select class="select" id="run-agent" name="agent" style="width:auto"><option value=""{% if runs.agent.is_empty() %} selected{% endif %}>{{ shell.tr.t("usage-runs-all-agents") }}</option>{% for a in runs.agents %}<option value="{{ a.0 }}"{% if a.0.as_str() == runs.agent.as_str() %} selected{% endif %}>{{ a.1 }}</option>{% endfor %}</select>
+    <button class="btn btn--small" type="submit">{{ shell.tr.t("usage-month-submit") }}</button>
+    <span class="muted small">{{ shell.tr.t1("usage-runs-total", "count", runs.total) }}</span>
+  </form>
+  {%- if runs.rows.is_empty() %}
+  <p class="muted">{{ runs.empty }}</p>
+  {%- else %}
+  <div class="table-wrap" role="region" aria-label="{{ shell.tr.t("usage-runs-title") }} — {{ month }}" tabindex="0">
+  <table class="table table--sticky">
+    <thead><tr><th scope="col">{{ shell.tr.t("usage-runs-col-time") }}</th><th scope="col">{{ shell.tr.t("usage-col-agent") }}</th><th scope="col">{{ shell.tr.t("usage-runs-col-trigger") }}</th><th scope="col">{{ shell.tr.t("usage-runs-col-result") }}</th><th scope="col" class="r">{{ shell.tr.t("usage-col-calls") }}</th><th scope="col" class="r">{{ shell.tr.t("usage-col-input") }}</th><th scope="col" class="r">{{ shell.tr.t("usage-col-output") }}</th><th scope="col" class="r">{{ shell.tr.t("usage-col-cache-write") }}</th><th scope="col" class="r">{{ shell.tr.t("usage-col-cache-read") }}</th><th scope="col" class="r">{{ shell.tr.t("usage-col-cost") }}</th><th scope="col">{{ shell.tr.t("usage-runs-col-id") }}</th></tr></thead>
+    <tbody>
+    {%- for r in runs.rows %}
+    <tr><th scope="row">{{ r.time }}</th>
+    <td>{{ r.agent }}{% if let Some(s) = r.agent_slug %}<span class="sub mono">{{ s }}</span>{% endif %}</td>
+    <td>{{ r.channel }}{% if !r.trigger.is_empty() %}<span class="sub">{{ r.trigger }}</span>{% endif %}</td>
+    <td><span class="badge badge--{{ r.tone }}">{{ r.result }}</span></td>
+    <td class="r num">{{ r.calls }}</td><td class="r num"><abbr title="{{ r.input.full }}">{{ r.input.short }}</abbr></td><td class="r num"><abbr title="{{ r.output.full }}">{{ r.output.short }}</abbr></td><td class="r num"><abbr title="{{ r.cache_write.full }}">{{ r.cache_write.short }}</abbr></td><td class="r num"><abbr title="{{ r.cache_read.full }}">{{ r.cache_read.short }}</abbr></td>
+    <td class="r num">{% if r.has_cost %}{{ r.cost }}{% else %}<abbr title="{{ shell.tr.t("usage-runs-cost-own-key") }}">—</abbr>{% endif %}</td>
+    <td><code class="mono" title="{{ r.run_id }}">{{ r.run_id_short }}</code> <button type="button" class="btn btn--small" data-copy="{{ r.run_id }}" data-copied="{{ shell.tr.t("usage-runs-copied") }}" aria-label="{{ shell.tr.t1("usage-runs-copy-label", "id", r.run_id_short) }}">{{ shell.tr.t("usage-runs-copy") }}</button></td></tr>
+    {%- endfor %}
+    </tbody>
+  </table></div>
+  <nav class="btn-row" style="margin-top:var(--space-3)" aria-label="{{ shell.tr.t("usage-runs-title") }}">
+    {%- if let Some(u) = runs.prev_url %}<a class="btn btn--small" href="{{ u }}" rel="prev">‹ {{ shell.tr.t("usage-runs-prev") }}</a>{% else %}<span class="btn btn--small" aria-disabled="true">‹ {{ shell.tr.t("usage-runs-prev") }}</span>{% endif %}
+    <span class="muted small">{{ runs.page_label }}</span>
+    {%- if let Some(u) = runs.next_url %}<a class="btn btn--small" href="{{ u }}" rel="next">{{ shell.tr.t("usage-runs-next") }} ›</a>{% else %}<span class="btn btn--small" aria-disabled="true">{{ shell.tr.t("usage-runs-next") }} ›</span>{% endif %}
+  </nav>
+  <script src="/console/static/runs.js?v={{ shell.assets }}" defer></script>
+  {%- endif %}
+</section>
+<p class="muted small">{{ shell.tr.t("usage-note") }} {{ shell.tr.t("common-usd-note") }} {{ shell.tr.t("common-utc-note") }}</p>
+{% endblock %}

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Set up your workspace · Agents</title>
+<link rel="stylesheet" href="console.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="app-header">
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">A</span>Agents</a>
+  <details class="menu menu--left">
+    <summary aria-label="Current workspace: Acme Studio"><span class="label">Acme Studio</span></summary>
+    <div class="menu-panel">
+      <div class="menu-meta">Switch workspace</div>
+      <ul>
+        <li><a href="overview.html" aria-current="true">Acme Studio</a></li>
+        <li><a href="workspaces.html">Kenji's Lab</a></li>
+      </ul>
+      <hr>
+      <ul><li><a href="workspace-new.html">+ Create a new workspace</a></li></ul>
+    </div>
+  </details>
+  <span class="header-spacer"></span>
+  <details class="menu">
+    <summary aria-label="Language: English"><span class="label">English</span></summary>
+    <div class="menu-panel">
+      <form method="post" action="/console/lang">
+        <input type="hidden" name="csrf" value="mock">
+        <input type="hidden" name="next" value="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/">
+        <ul><li><button type="submit" name="lang" value="en" lang="en" aria-current="true">English</button></li><li><button type="submit" name="lang" value="zh-Hant" lang="zh-Hant">繁體中文</button></li><li><button type="submit" name="lang" value="ja" lang="ja">日本語</button></li></ul>
+      </form>
+    </div>
+  </details>
+  <details class="menu menu--account">
+    <summary aria-label="Account"><span class="avatar avatar--sm" aria-hidden="true">MC</span><span class="label">Mei Chen</span></summary>
+    <div class="menu-panel">
+      <div class="menu-meta">Signed in as Mei Chen<br>User ID 284019573920184321</div>
+      <hr>
+      <form method="post" action="/console/logout"><input type="hidden" name="csrf" value="mock">
+        <button type="submit" formaction="login.html" formmethod="get">Sign out</button></form>
+    </div>
+  </details>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="Workspace navigation">
+  <ul class="nav">
+    <li><a href="overview.html">Overview</a></li><li><a href="setup.html" aria-current="page">Setup<span class="nav-extra badge badge--info badge--plain">3/6</span></a></li><li><a href="agents.html">Agents</a></li><li><a href="bot.html">Discord bot<span class="nav-extra tone-success"><span class="dot" aria-hidden="true"></span><span class="visually-hidden">Connected</span></span></a></li><li><a href="servers.html">Servers &amp; roles</a></li><li><a href="usage.html">Usage</a></li><li><a href="members.html">Members</a></li><li><a href="settings.html">Settings</a></li>
+  </ul>
+</nav>
+<main id="main" class="main" tabindex="-1"><div class="main-inner">
+<p class="mock-note">Mockup: guide steps 1–7 map onto the 6 checklist items (steps 1 and 3 both count as item 1).</p>
+<div class="page-head"><div><h1>Set up your workspace</h1><p>Follow these steps to get your first agent replying in Discord. It takes about 10 minutes.</p></div></div>
+<section class="card" style="margin-bottom:var(--space-5)">
+  <div class="card-title"><h2>Finish setting up</h2><span class="muted">3 of 6 done</span></div>
+  <progress class="progress" max="6" value="3">3/6</progress>
+  <ol class="checklist"><li class="step--done"><span class="step-icon" aria-hidden="true">✓</span>
+<div class="step-body"><span class="step-title">Register your bot token</span> <span class="step-status">· Done</span></div></li><li class="step--done"><span class="step-icon" aria-hidden="true">✓</span>
+<div class="step-body"><span class="step-title">Turn on Message Content Intent</span> <span class="step-status">· Done</span></div></li><li class="step--done"><span class="step-icon" aria-hidden="true">✓</span>
+<div class="step-body"><span class="step-title">Add the bot to a server</span> <span class="step-status">· Done</span></div></li><li class="step--current"><span class="step-icon" aria-hidden="true">4</span>
+<div class="step-body"><span class="step-title">Allow that server</span> <span class="step-status">· To do</span></div></li><li class=""><span class="step-icon" aria-hidden="true">5</span>
+<div class="step-body"><span class="step-title">Create your first agent</span> <span class="step-status">· To do</span></div></li><li class=""><span class="step-icon" aria-hidden="true">6</span>
+<div class="step-body"><span class="step-title">Connect a channel in Discord</span> <span class="step-status">· To do</span></div></li></ol>
+</section>
+<div class="stack-lg">
+<section class="card guide-step" id="create">
+  <h2 class="step--done"><span class="step-icon" aria-hidden="true">✓</span>Create a Discord application and bot <span class="badge badge--success">Done</span></h2>
+  <ol><li>Open the Discord Developer Portal. <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Open the Discord Developer Portal<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+  <li>Select New Application, give it a name and accept the terms. This name is what your bot shows in Discord.</li><li>In the left menu, select Bot.</li><li>We recommend turning off Public Bot so other people can't add your bot to their servers.</li></ol>
+</section>
+<section class="card guide-step" id="intent">
+  <h2 class="step--done"><span class="step-icon" aria-hidden="true">✓</span>Turn on Message Content Intent <span class="badge badge--success">Done</span></h2>
+  <ol><li>On the same Bot page, scroll down to Privileged Gateway Intents.</li><li>Turn on Message Content Intent, then select Save Changes.</li></ol>
+  <p class="muted">Without it your bot can't read the messages that mention it, and Discord refuses the bot's connection.</p>
+  <p>Message Content Intent: <span class="badge badge--success">On</span></p>
+</section>
+<section class="card guide-step" id="token">
+  <h2 class="step--done"><span class="step-icon" aria-hidden="true">✓</span>Copy and paste your bot token <span class="badge badge--success">Done</span></h2>
+  <ol><li>On the Bot page, select Reset Token (you may be asked for two-factor authentication) and copy the token.</li><li>The token is your bot's password. Paste it only here, never in Discord or a chat. After saving we only show a masked version.</li></ol>
+  <p><span class="badge badge--success">Connected</span> <strong>Acme Helper</strong> <span class="muted">@acme-helper</span> · <a href="bot.html">Discord bot</a></p>
+</section>
+<section class="card guide-step" id="invite">
+  <h2 class="step--done"><span class="step-icon" aria-hidden="true">✓</span>Add the bot to your server <span class="badge badge--success">Done</span></h2>
+  <p>Open this link and choose the server where your team will use the agent.</p>
+  <div class="field">
+    <label for="invite-url">Invite link</label>
+    <p class="hint" id="invite-hint">Select the text and copy it.</p>
+    <div class="copy-field"><input class="input" id="invite-url" readonly aria-describedby="invite-hint" value="https://discord.com/oauth2/authorize?client_id=1301928374650192837&amp;scope=bot+applications.commands&amp;permissions=309237746752">
+    <a class="btn" href="https://discord.com/oauth2/authorize?client_id=1301928374650192837&amp;scope=bot+applications.commands&amp;permissions=309237746752" target="_blank" rel="noopener">Open invite page<span class="visually-hidden"> (opens in a new tab)</span></a></div>
+  </div>
+  <p>The link asks for these permissions:</p><ul class="small"><li>View channels</li><li>Send messages</li><li>Read message history</li><li>Create public threads</li><li>Send messages in threads</li><li>Attach files</li><li>Add slash commands</li></ul>
+  <p class="muted small">You need the Manage Server permission to add a bot. If you don't have it, send this link to a server admin.</p>
+</section>
+<section class="card guide-step" id="allow">
+  <h2 class=""><span class="step-icon" aria-hidden="true">5</span>Allow the server <span class="badge badge--neutral">To do</span></h2>
+  <p>Your bot ignores every server until you allow it here. After you allow a server, its slash commands appear within about a minute.</p>
+  <h3>Bot is in these servers but they aren't allowed</h3>
+  <ul style="list-style:none;padding:0">
+    <li class="danger-row" style="border-color:var(--color-border)"><p><strong>Acme Team</strong><br><span class="mono small muted">1187263540912837465</span></p>
+    <form method="post" action="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/servers" novalidate><input type="hidden" name="csrf" value="mock"><input type="hidden" name="guild_id" value="1187263540912837465"><button class="btn btn--primary btn--small" type="submit" formaction="servers.html" formmethod="get">Allow</button></form></li>
+  </ul>
+  <p class="small"><a href="servers.html#add">Add a server by ID</a></p>
+</section>
+<section class="card guide-step" id="agent">
+  <h2 class=""><span class="step-icon" aria-hidden="true">6</span>Create your first agent <span class="badge badge--neutral">To do</span></h2>
+  <p>An agent is an assistant with its own instructions, model and files.</p>
+  <p><a class="btn" href="agent-new.html">Create agent</a></p>
+</section>
+<section class="card guide-step" id="bind">
+  <h2 class=""><span class="step-icon" aria-hidden="true">7</span>Connect a channel in Discord <span class="badge badge--neutral">To do</span></h2>
+  <ol><li>Go to the text channel where the agent should answer.</li><li>Run this command:<pre class="code">/agent bind agent:writer</pre></li><li>Mention the bot with a question. It replies in a new thread; inside the thread you can reply without mentioning it.</li></ol>
+  <p class="muted small">Only workspace members, or people with an admin role you set on the Servers page, can run this command.</p>
+</section>
+</div>
+</div></main>
+</div>
+<footer class="footer">
+  <a href="#">Documentation</a>
+  <span>Version 0.4.0</span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("auth-title") }}{% endblock %}
+{% block center %}
+<div class="card stack">
+  <h1>{{ shell.tr.t("auth-title") }}</h1>
+  {%- if let Some(e) = error %}
+  <div class="alert alert--danger" role="alert"><span class="alert-icon" aria-hidden="true">!</span>
+  <div class="alert-body"><p>{{ e }}</p></div></div>
+  {%- endif %}
+  {%- if let Some(n) = notice %}
+  <div class="alert alert--info" role="status"><span class="alert-icon" aria-hidden="true">i</span>
+  <div class="alert-body"><p>{{ n }}</p></div></div>
+  {%- endif %}
+  <p>{% if line %}{{ shell.tr.t("auth-intro-line") }}{% else %}{{ shell.tr.t("auth-intro") }}{% endif %}</p>
+  {%- if line %}
+  <form method="post" action="/console/auth/line" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    <button class="btn btn--primary" type="submit" style="width:100%" data-login="line">{{ shell.tr.t("auth-submit-line") }}</button>
+  </form>
+  {%- endif %}
+  <form method="post" action="/console/auth/discord" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    <button class="btn{% if !line %} btn--primary{% endif %}" type="submit" style="width:100%" data-login="discord">{{ shell.tr.t("auth-submit") }}</button>
+  </form>
+  <p class="muted small">{% if line %}{{ shell.tr.t("auth-scope-note-line") }}{% else %}{{ shell.tr.t("auth-scope-note") }}{% endif %}</p>
+</div>
+{% endblock %}

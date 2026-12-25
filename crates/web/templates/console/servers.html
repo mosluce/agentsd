@@ -1,0 +1,49 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("servers-title") }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shell.tr.t("servers-title") }}</h1></div></div>
+{%- include "console/errors.html" %}
+<section aria-labelledby="allowed-h" style="margin-bottom:var(--space-6)">
+  <h2 id="allowed-h">{{ shell.tr.t("servers-allowed-title") }}</h2>
+  {%- if allowed.is_empty() %}
+  <div class="card narrow"><h3>{{ shell.tr.t("servers-empty-title") }}</h3><p>{{ shell.tr.t("servers-empty-body") }}</p></div>
+  {%- else %}
+  <p class="muted">{{ shell.tr.t("servers-allowed-intro") }}</p>
+  <div class="table-wrap"><table class="table table--stack">
+    <thead><tr><th scope="col">{{ shell.tr.t("servers-col-name") }}</th><th scope="col">{{ shell.tr.t("servers-col-id") }}</th><th scope="col">{{ shell.tr.t("servers-col-status") }}</th><th scope="col"><span class="visually-hidden">{{ shell.tr.t("servers-col-actions") }}</span></th></tr></thead>
+    <tbody>
+    {%- for g in allowed %}
+      <tr><th scope="row">{% if let Some(n) = g.name %}{{ n }}{% else %}{{ shell.tr.t("servers-name-unknown") }}{% endif %}</th><td class="mono" data-label="{{ shell.tr.t("servers-col-id") }}">{{ g.id }}</td>
+      <td data-label="{{ shell.tr.t("servers-col-status") }}">{% if g.present %}<span class="status status--ok">{{ shell.tr.t("servers-bot-present") }}</span>{% else %}<span class="status status--warn">{{ shell.tr.t("servers-bot-missing-badge") }}</span><span class="sub">{{ shell.tr.t("servers-bot-missing") }}</span>{% endif %}</td>
+      <td class="actions"><div class="btn-row">
+        {%- if let Some(url) = g.invite %}<a class="btn btn--small btn--primary" href="{{ url }}" target="_blank" rel="noopener">{{ shell.tr.t("servers-invite-to-server") }}<span class="visually-hidden"> {{ shell.tr.t("common-opens-new-tab") }}</span></a>{% endif -%}
+        <a class="btn btn--small" href="{{ ws_url }}/servers/{{ g.id }}/remove">{{ shell.tr.t("common-remove") }}<span class="visually-hidden"> {{ g.id }}</span></a></div></td></tr>
+    {%- endfor %}
+    </tbody></table></div>
+  {%- endif %}
+</section>
+{%- if !unallowed.is_empty() %}
+<section class="card" aria-labelledby="unallowed-h" style="margin-bottom:var(--space-6)">
+  <h2 id="unallowed-h">{{ shell.tr.t("servers-unallowed-title") }}</h2>
+  <p class="muted">{{ shell.tr.t("servers-unallowed-hint") }}</p>
+  {%- for g in unallowed %}
+  <div class="danger-row"><p><strong>{{ g.name }}</strong><br><span class="mono small muted">{{ g.id }}</span></p>
+  <form method="post" action="{{ ws_url }}/servers" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}"><input type="hidden" name="guild_id" value="{{ g.id }}"><button class="btn btn--primary btn--small" type="submit">{{ shell.tr.t("servers-allow-submit") }}<span class="visually-hidden"> {{ g.name }}</span></button></form></div>
+  {%- endfor %}
+</section>
+{%- endif %}
+{%- let guild_error = errors.get("guild_id") %}
+<section class="card narrow" id="add" aria-labelledby="add-h" style="margin-bottom:var(--space-6)">
+  <h2 id="add-h">{{ shell.tr.t("servers-add-title") }}</h2>
+  <form method="post" action="{{ ws_url }}/servers" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    <div class="field{% if guild_error.is_some() %} field--error{% endif %}">
+      <label for="guild_id">{{ shell.tr.t("servers-field-id") }}</label>
+      <p class="hint" id="guild-hint">{{ shell.tr.t("servers-field-id-hint") }}</p>
+      {%- if let Some(m) = guild_error %}<p class="field-error" id="guild-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+      <input class="input input--mono input--short" id="guild_id" name="guild_id" inputmode="numeric" autocomplete="off" value="{{ guild_value }}"{% if guild_error.is_some() %} aria-invalid="true" aria-describedby="guild-hint guild-error"{% else %} aria-describedby="guild-hint"{% endif %}>
+    </div>
+    <button class="btn" type="submit">{{ shell.tr.t("servers-add-submit") }}</button>
+  </form>
+</section>
+{%- include "console/roles.html" %}
+{% endblock %}

@@ -1,0 +1,17 @@
+<ol class="checklist">
+  {%- for s in checklist.steps %}
+  <li class="{{ s.class() }}"><span class="step-icon" aria-hidden="true">{{ s.icon() }}</span>
+  <div class="step-body"><span class="step-title">{{ s.title }}</span> <span class="step-status">· {{ s.status }}</span>
+    {%- if s.current %}<div class="step-detail"><a class="btn btn--primary btn--small" href="{{ s.action_href }}">{{ s.action_label }}</a></div>{% endif -%}
+  </div></li>
+  {%- endfor %}
+</ol>{% if !checklist.line_steps.is_empty() %}
+<p class="step-title" style="margin-top:var(--space-4)" data-setup-line>{{ shell.tr.t("setup-line-title") }}</p>
+<ol class="checklist">
+  {%- for s in checklist.line_steps %}
+  <li class="{{ s.class() }}"><span class="step-icon" aria-hidden="true">{{ s.icon() }}</span>
+  <div class="step-body"><span class="step-title">{{ s.title }}</span> <span class="step-status">· {{ s.status }}</span>
+    {%- if s.current %}<div class="step-detail"><a class="btn btn--primary btn--small" href="{{ s.action_href }}">{{ s.action_label }}</a></div>{% endif -%}
+  </div></li>
+  {%- endfor %}
+</ol>{% endif %}

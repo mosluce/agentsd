@@ -1,0 +1,11 @@
+{% extends "console/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block center %}
+<div class="card stack">
+  <h1>{{ title }}</h1>
+  <p>{{ body }}</p>
+  {%- if let Some((label, href)) = action %}
+  <p><a class="btn btn--primary" href="{{ href }}">{{ label }}</a></p>
+  {%- endif %}
+</div>
+{% endblock %}

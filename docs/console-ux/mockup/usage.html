@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Usage · Agents</title>
+<link rel="stylesheet" href="console.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="app-header">
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">A</span>Agents</a>
+  <details class="menu menu--left">
+    <summary aria-label="Current workspace: Acme Studio"><span class="label">Acme Studio</span></summary>
+    <div class="menu-panel">
+      <div class="menu-meta">Switch workspace</div>
+      <ul>
+        <li><a href="overview.html" aria-current="true">Acme Studio</a></li>
+        <li><a href="workspaces.html">Kenji's Lab</a></li>
+      </ul>
+      <hr>
+      <ul><li><a href="workspace-new.html">+ Create a new workspace</a></li></ul>
+    </div>
+  </details>
+  <span class="header-spacer"></span>
+  <details class="menu">
+    <summary aria-label="Language: English"><span class="label">English</span></summary>
+    <div class="menu-panel">
+      <form method="post" action="/console/lang">
+        <input type="hidden" name="csrf" value="mock">
+        <input type="hidden" name="next" value="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/">
+        <ul><li><button type="submit" name="lang" value="en" lang="en" aria-current="true">English</button></li><li><button type="submit" name="lang" value="zh-Hant" lang="zh-Hant">繁體中文</button></li><li><button type="submit" name="lang" value="ja" lang="ja">日本語</button></li></ul>
+      </form>
+    </div>
+  </details>
+  <details class="menu menu--account">
+    <summary aria-label="Account"><span class="avatar avatar--sm" aria-hidden="true">MC</span><span class="label">Mei Chen</span></summary>
+    <div class="menu-panel">
+      <div class="menu-meta">Signed in as Mei Chen<br>User ID 284019573920184321</div>
+      <hr>
+      <form method="post" action="/console/logout"><input type="hidden" name="csrf" value="mock">
+        <button type="submit" formaction="login.html" formmethod="get">Sign out</button></form>
+    </div>
+  </details>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="Workspace navigation">
+  <ul class="nav">
+    <li><a href="overview.html">Overview</a></li><li><a href="agents.html">Agents</a></li><li><a href="bot.html">Discord bot<span class="nav-extra tone-success"><span class="dot" aria-hidden="true"></span><span class="visually-hidden">Connected</span></span></a></li><li><a href="servers.html">Servers &amp; roles</a></li><li><a href="usage.html" aria-current="page">Usage</a></li><li><a href="members.html">Members</a></li><li><a href="settings.html">Settings</a></li>
+  </ul>
+</nav>
+<main id="main" class="main" tabindex="-1"><div class="main-inner">
+<p class="mock-note">Mockup: current month; the quota bar only appears for the current month. Past months show the total only.</p>
+<div class="page-head"><div><h1>Usage</h1></div></div>
+<div class="alerts"><div class="alert alert--warning"><span class="alert-icon" aria-hidden="true">!</span>
+<div class="alert-body"><p class="alert-title">You've used 82% of this month's limit</p><p>$8.90 left of $50.00. The limit resets on 2026-12-01 (UTC).</p></div></div></div>
+<form method="get" action="usage.html" class="btn-row" style="margin-bottom:var(--space-5)">
+  <a class="btn btn--small" href="usage.html">‹ Previous month</a>
+  <label for="month" class="visually-hidden">Month</label>
+  <select class="select" id="month" name="month" style="width:auto"><option value="2026-11" selected>2026-11</option><option value="2026-10">2026-10</option><option value="2026-09">2026-09</option></select>
+  <button class="btn btn--small" type="submit">Show</button>
+  <span class="btn btn--small" aria-disabled="true">Next month ›</span>
+</form>
+<section class="card" aria-labelledby="quota-h" style="margin-bottom:var(--space-5)">
+  <h2 id="quota-h">Monthly limit</h2>
+  <p class="big-number">$41.10 of $50.00</p>
+<div class="meter meter--warning" role="img" aria-label="82% used"><span style="width:82%"></span></div>
+<div class="meter-legend"><span>82% used</span><span>$8.90 left</span><span>Resets on 2026-12-01 (UTC)</span></div>
+</section>
+<section aria-labelledby="by-agent-h">
+  <h2 id="by-agent-h">By agent</h2>
+  <div class="table-wrap" role="region" aria-label="Usage by agent for 2026-11" tabindex="0">
+  <table class="table table--sticky">
+    <thead><tr><th scope="col">Agent</th><th scope="col" class="r">Model calls</th><th scope="col" class="r">Input tokens</th><th scope="col" class="r">Output tokens</th><th scope="col" class="r">Cache write</th><th scope="col" class="r">Cache read</th><th scope="col" class="r">Cost</th></tr></thead>
+    <tbody><tr><th scope="row">Writing Helper<span class="sub mono">writer</span></th>
+<td class="r num">412</td><td class="r num"><abbr title="1,204,331">1.2M</abbr></td><td class="r num"><abbr title="210,448">210K</abbr></td><td class="r num"><abbr title="90,112">90K</abbr></td><td class="r num"><abbr title="3,104,220">3.1M</abbr></td><td class="r num">$21.80</td></tr><tr><th scope="row">Ops Assistant<span class="sub mono">ops</span></th>
+<td class="r num">198</td><td class="r num"><abbr title="640,019">640K</abbr></td><td class="r num"><abbr title="95,210">95K</abbr></td><td class="r num"><abbr title="40,006">40K</abbr></td><td class="r num"><abbr title="1,402,551">1.4M</abbr></td><td class="r num">$13.30</td></tr><tr><th scope="row">Deleted agent (a1b2c3)</th>
+<td class="r num">31</td><td class="r num"><abbr title="402,113">402K</abbr></td><td class="r num"><abbr title="38,220">38K</abbr></td><td class="r num"><abbr title="0">0</abbr></td><td class="r num"><abbr title="0">0</abbr></td><td class="r num">$6.00</td></tr><tr><th scope="row">Translator<span class="sub mono">translator</span></th>
+<td class="r num">3</td><td class="r num"><abbr title="2,104">2.1K</abbr></td><td class="r num"><abbr title="410">410</abbr></td><td class="r num"><abbr title="0">0</abbr></td><td class="r num"><abbr title="0">0</abbr></td><td class="r num">< $0.01</td></tr></tbody>
+    <tfoot><tr><th scope="row">Total</th><td class="r num">644</td><td class="r num"><abbr title="2,248,567">2.2M</abbr></td><td class="r num"><abbr title="344,288">344K</abbr></td><td class="r num"><abbr title="130,118">130K</abbr></td><td class="r num"><abbr title="4,506,771">4.5M</abbr></td><td class="r num">$41.10</td></tr></tfoot>
+  </table></div>
+  <p class="muted small" style="margin-top:var(--space-3)">Costs are calculated from the platform's price list and may differ slightly from the provider's invoice. Amounts are in US dollars. Dates and months are in UTC.</p>
+</section>
+</div></main>
+</div>
+<footer class="footer">
+  <a href="#">Documentation</a>
+  <span>Version 0.4.0</span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,237 @@
+# agents-hosting example configuration.
+# Copy to agents.toml and adjust. Secrets are NOT stored here; set them as
+# environment variables (see docs/configuration.md).
+#
+# This file holds platform settings only. Agents, Discord bots, allowed
+# servers and admins are managed per workspace (tenant) in the web console;
+# the former [[agent]] and [discord] blocks are rejected.
+
+# Root directory for the SQLite database and agent workspaces.
+# Relative paths are resolved against this file's directory.
+data_dir = "data"
+
+# Public HTTPS base URL of this deployment (console sign-in redirect, Google
+# OAuth redirect, Picker page).
+public_url = "https://agents.example.com"
+
+[server]
+# Public web listener; put a TLS reverse proxy (e.g. Caddy) in front of it.
+listen = "127.0.0.1:8080"
+# Behind a reverse proxy / cloudflared the peer address is always the proxy, so
+# all clients would share ONE rate-limit bucket. Production behind cloudflared
+# MUST set this to the header carrying the real client IP.
+# client_ip_header = "CF-Connecting-IP"   # default: unset (use the peer address)
+# allow_public_listen = false             # must be true to listen on a non-loopback address
+# header_read_timeout_secs = 10           # slow-header (slowloris) cut-off
+# request_timeout_secs = 30               # whole-request timeout
+# max_body_bytes = 1048576                # request body limit; minimum 65536
+
+[runtime_image]
+# Tool image the agents' bash / file tools run in (see images/tools/README.md).
+# Use a pinned tag.
+image = "agents-tools:dev"
+
+[sandbox]
+# Container runtime of the per-run tool sandboxes. "runsc" (gVisor, the
+# default) must be registered with Docker (docs/deployment.md, "安裝 gVisor");
+# agentsd refuses to start when it is missing and never falls back by itself.
+# macOS / OrbStack development cannot run gVisor: set runtime = "runc" there
+# (agentsd then logs a warning; never use "runc" for multi-tenant production).
+# runtime = "runsc"             # default; "runc" only where gVisor is unavailable
+# orphan_sweep_secs = 300       # removal of leftover run containers; 60-600
+# container_user = "1000:1000"  # uid:gid of tool containers when agentsd runs as root (not 0)
+# dns = ["1.1.1.1"]             # DNS of egress sandboxes; default: host resolvers (gVisor)
+# Agents with internet access need the host firewall of
+# scripts/egress-firewall.sh (docs/deployment.md, "對外連線防火牆"); without it
+# the startup probe fails and those agents run without network.
+# egress_probe_targets = []     # extra "ip:port" the startup probe must not reach
+
+[limits]
+max_concurrent_runs = 2          # agent runs (chat + schedules) executing at once
+run_timeout_secs = 600           # per run
+schedule_min_interval_secs = 300 # shortest allowed cron interval
+schedule_catch_up_secs = 3600    # missed runs older than this are not caught up
+max_model_calls = 50             # agent tool loop: model calls per run
+tool_result_max_bytes = 102400   # larger tool results are truncated
+# user_messages_per_window = 20  # per Discord user per window; 0 disables
+# user_message_window_secs = 600 # window length of the per-user message limit
+# images_per_message = 5         # images of one message shown to the model; 0 sends none
+# image_history_max = 10         # images expanded per model request (newest first); 0 expands none
+
+# Rate limits of the web listener (per client IP; see [server] client_ip_header).
+# [rate_limits]
+# unauth_per_minute = 30         # unauthenticated endpoints (login, OAuth callback, ...)
+# unauth_burst = 10
+# console_write_per_minute = 60  # authenticated console writes (POST/PUT/DELETE), per session
+# console_write_burst = 20
+# max_keys = 100000              # limiter table size (memory bound); minimum 1000
+
+# Security event log (console "security events" page, agentsd admin security-events).
+# [security]
+# audit_retention_days = 180     # older events are purged; minimum 7
+
+# Per-run trace files under <data_dir>/runs/ (agentsd run show). They hold
+# tool argument excerpts: treat the directory as sensitive.
+# [trace]
+# enabled = true                 # false keeps run records but writes no trace files
+# retention_days = 90            # older trace date directories are purged; minimum 1
+
+[limits.resources]               # default container limits per run
+cpus = 1.0
+memory_mb = 2048
+pids = 512
+
+# Web console (tenants sign in with Discord at <public_url>/console). The
+# OAuth client secret is read from the DISCORD_CLIENT_SECRET environment
+# variable. Without this block the platform runs but nobody can sign in.
+[console]
+client_id = "123456789012345678"
+# support_url = "mailto:ops@example.com"   # optional; shown on quota / suspension pages
+
+# Platform-run shared Discord bot: workspaces without their own bot add it to
+# their servers with one click. Uses the same Discord application as [console]
+# (its bot token is read from the DISCORD_BOT_TOKEN environment variable; if it
+# is missing the shared bot is disabled and an error is logged).
+# [shared_bot]
+# enabled = true
+# max_guilds = 90                # total servers; >= 1 (unverified bots are capped at 100)
+
+# Optional shared LINE official account (secrets come from LINE_CHANNEL_SECRET and
+# LINE_CHANNEL_ACCESS_TOKEN). Webhook events are saved before the webhook answers,
+# so events received while restarting are handled after startup.
+# [line]
+# enabled = true
+# replay_max_age_secs = 1800     # DEPRECATED, use [ingress] replay_max_age_secs (still honored when [ingress] omits it)
+# event_retention_days = 7       # DEPRECATED, use [ingress] event_retention_days (still honored when [ingress] omits it)
+# history_runs = 10             # model requests of LINE chats carry only the last N runs (Q&A); 0 = all
+
+# Optional: the inbound ingress (receives LINE webhooks / Discord events into a durable queue).
+# Values shown are the defaults. `external` runs it as the separate `agentsd ingress` process.
+# [ingress]
+# mode = "embedded"              # "embedded" | "external"
+# listen = "127.0.0.1:8081"      # external mode: LINE webhook listen address (loopback unless [server] allow_public_listen)
+# replay_max_age_secs = 1800     # saved events older than this are skipped, not replayed; >= 60 (Discord interactions cap at 840)
+# event_retention_days = 7       # days finished event records are kept; >= 1
+# poll_interval_ms = 200         # how often the worker polls the queue; 50..=5000
+# dispatch_concurrency = 8       # events of different chats dispatched at once; 1..=64
+
+# Optional console sign-in with LINE (the channel secret comes from LINE_LOGIN_CHANNEL_SECRET;
+# if it is missing, LINE sign-in is disabled and an error is logged). The LINE Login channel
+# must be in the same LINE provider as the [line] official account; see docs/line-setup.md.
+# [line_login]
+# channel_id = "2012705641"      # LINE Login channel id (digits)
+
+# Optional platform-wide tenant defaults and ceilings (values shown are the defaults).
+# [tenants]
+# default_monthly_quota_usd = 50     # decimal USD, >= 0
+# default_max_concurrent_runs = 2    # >= 1
+# max_resources = { cpus = 1.0, memory_mb = 2048, pids = 512 }  # must be >= [limits.resources]
+
+[model_provider]                 # required
+# The platform's Claude provider: "anthropic" (reads ANTHROPIC_API_KEY) or "bedrock".
+kind = "anthropic"
+# For Bedrock:
+# kind = "bedrock"
+# region = "us-east-1"           # required for bedrock, not allowed for anthropic
+# auth = "sigv4"                 # "sigv4" (default, AWS credential chain) or "bearer" (AWS_BEARER_TOKEN_BEDROCK)
+# The one model and effort runs on the platform's credentials use. Agents of a
+# workspace without its own key for their model's family always run with these;
+# workspaces that register an Anthropic or OpenAI key choose freely. Startup
+# fails unless the model is a Claude model the provider serves.
+model = "claude-sonnet-5-5"
+effort = "medium"                # low | medium (default) | high | xhigh | max
+
+# The platform model's price for usage metering and the monthly quota, in
+# micro-USD per million tokens (required). Calls on a workspace's own key are
+# not priced: the provider bills the workspace directly.
+# NOTE: these numbers are examples only; check them against the official price page.
+[model_provider.price]
+input_per_mtok_micros = 2000000
+output_per_mtok_micros = 10000000
+cache_write_per_mtok_micros = 2500000
+cache_read_per_mtok_micros = 200000
+
+# Optional: where workspace OpenAI keys are sent (tests). OpenAI models are only
+# available with a workspace's own key; OPENAI_API_KEY is not used.
+# [model_provider.openai]
+# base_url = "https://api.openai.com"   # optional override without /v1 (http/https), for tests
+
+# Optional: context editing (Claude providers only). The provider clears older
+# tool results before the model sees the prompt; the stored history is not
+# changed. Every field is optional; the values below are the defaults.
+# [model_provider.context_editing]
+# enabled = true                     # false: no context_management, no beta header
+# trigger_input_tokens = 60000       # clear tool uses above this prompt size, >= 1
+# keep_tool_uses = 5                 # most recent tool use/result pairs kept
+# clear_at_least_input_tokens = 20000
+# clear_tool_inputs = true
+# keep_thinking_turns = 2            # unset (default): keep all thinking blocks, so a new
+#                                    # user turn does not invalidate the cache; >= 1
+
+# Optional: background compaction of long conversations (Claude providers only).
+# After a run whose last model call's prompt reached `trigger_prompt_tokens`,
+# the platform asks the provider to summarize the older messages; later calls
+# send the summary plus the recent runs instead of the full history. Every
+# field is optional; the values below are the defaults.
+# [model_provider.compaction]
+# enabled = true                  # false: no new compactions, stored ones are not used
+# trigger_prompt_tokens = 50000   # >= 1
+# keep_recent_runs = 1            # most recent runs kept verbatim, >= 0
+# max_tokens = 32000              # max_tokens of the summary call (thinking included), >= 1024
+# idle_enabled = true             # summarize a quiet conversation before the cache expires;
+#                                 # false: only the threshold kind stays on
+# idle_after_secs = 240           # after the start of the run's last model call, 60..=280
+# idle_apply_after_secs = 300     # an idle summary is used only this long after it was made, >= 300
+# idle_min_prompt_tokens = 40000  # smaller conversations are not compacted when idle
+# min_summarized_tokens = 10000   # skip a compaction whose new messages to summarize are
+#                                 # estimated below this many tokens; 0: no check
+# clear_kept_tool_results = true  # requests using a new summary cut long tool results of the
+#                                 # kept runs (recorded on the summary); false: new summaries don't
+# kept_tool_result_max_chars = 2000 # characters of a cut tool result that are still sent, >= 1
+# model = "claude-haiku-4-5"      # optional separate summary model; omitted: the run's model
+#                                 # (the platform model on platform credentials)
+# [model_provider.compaction.price] # required with `model`, not allowed without it
+# input_per_mtok_micros = 1000000   # use the official price page for real numbers
+# output_per_mtok_micros = 5000000
+# cache_write_per_mtok_micros = 1250000
+# cache_read_per_mtok_micros = 100000
+
+# Optional: image generation (the `generate_image` tool; results go to Drive).
+# Without this section only workspaces with their own OpenAI key can use it.
+# `platform = true` also enables the platform's own key, read from the
+# OPENAI_IMAGE_API_KEY environment variable (never OPENAI_API_KEY) and
+# requires the price table below. It never enables OpenAI chat models.
+# Prices below are OpenAI's standard-tier prices for gpt-image-2.6-flare/-sunburst
+# as of 2026-11-18; check them against OpenAI's official price page.
+# [image_generation]
+# model = "gpt-image-2.6-flare"  # or "gpt-image-2.6-sunburst" (same price, slower)
+# platform = false
+# timeout_secs = 180             # >= 1
+# max_input_images = 4           # 1..=16
+# max_input_image_bytes = 20971520
+# [image_generation.price]       # micro-USD per million tokens
+# text_input_per_mtok_micros = 5000000
+# text_cached_input_per_mtok_micros = 1250000
+# image_input_per_mtok_micros = 8000000
+# image_cached_input_per_mtok_micros = 2000000
+# image_output_per_mtok_micros = 30000000
+
+# Optional: enables the Google Drive connector (agents opt in in the console).
+[google]
+client_id = "1234567890-abc.apps.googleusercontent.com"
+api_key = "AIza-your-browser-api-key"
+project_number = "1234567890"
+
+# Optional: enables the GitHub connector (agents get repos they create in the
+# workspace's own GitHub account or organization; members connect it in the
+# agent's "GitHub" tab). Create a public GitHub App with repository
+# permissions Administration, Contents and Pages (read & write) and Metadata
+# (read), "Request user authorization (OAuth) during installation" and
+# expiring user tokens on, webhook off, and the callback URL
+# <public_url>/github/callback. Secrets come from the environment:
+# GITHUB_APP_PRIVATE_KEY (PEM) or GITHUB_APP_PRIVATE_KEY_FILE, and
+# GITHUB_CLIENT_SECRET.
+# [github]
+# app_id = 123456
+# client_id = "Iv23li..."
+# slug = "your-app-slug"

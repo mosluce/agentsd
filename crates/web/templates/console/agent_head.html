@@ -1,0 +1,19 @@
+<nav aria-label="{{ shell.tr.t("agents-breadcrumb") }}"><p class="crumb"><a href="{{ ws_url }}/agents">{{ shell.tr.t("agents-title") }}</a> / {{ head.name }}</p></nav>
+<div class="agent-head">
+  <div>
+    <h1>{{ head.name }} <span class="status status--{{ head.status_class }}">{{ head.status }}</span></h1>
+    <div class="agent-meta"><span class="mono">{{ head.model }}</span><span>{{ head.effort }}</span><span class="num">{{ head.cost }}</span><span>{{ head.created }}</span></div>
+  </div>
+  <p class="bind" title="{{ shell.tr.t("common-copy-hint") }}"><span>{{ shell.tr.t("agents-bind-hint") }}</span><code>/agent bind agent:{{ head.slug }}</code></p>
+</div>
+{%- if head.disabled %}
+<div class="alerts"><div class="alert alert--info"><span class="alert-icon" aria-hidden="true">i</span>
+<div class="alert-body"><p>{{ shell.tr.t("agents-disabled-banner") }}</p>
+<form method="post" action="{{ ws_url }}/agents/{{ head.slug }}/enable" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><input type="hidden" name="back" value="{{ head.tab }}"><button class="btn btn--small" type="submit">{{ shell.tr.t("agents-enable") }}</button></form></div></div></div>
+{%- endif %}
+<nav class="tabs" aria-label="{{ shell.tr.t("agents-tabs-label") }}">
+{%- for t in head.tabs %}
+<a href="{{ t.href }}"{% if t.current %} aria-current="page"{% endif %}>{{ t.label }}{% if t.count > 0 %}<span class="count" aria-label="{{ shell.tr.n("proposals-pending-count", "count", t.count) }}">{{ t.count }}</span>{% endif %}</a>
+{%- endfor %}
+</nav>
+{%- include "console/errors.html" %}

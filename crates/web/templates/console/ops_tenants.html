@@ -1,0 +1,66 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("ops-tab-tenants") }}{% endblock %}
+{% block center %}
+<div class="ops" data-ops-page="tenants">
+{%- include "console/ops_nav.html" %}
+<p class="muted">{{ shell.tr.t("ops-accounts-intro") }}</p>
+<form method="get" action="/console/ops" class="btn-row" role="search" style="margin-bottom:var(--space-4)">
+  <label class="visually-hidden" for="ops-q">{{ shell.tr.t("ops-accounts-search") }}</label>
+  <input class="input" id="ops-q" name="q" value="{{ q }}" placeholder="{{ shell.tr.t("ops-accounts-search") }}">
+  <button class="btn" type="submit">{{ shell.tr.t("ops-accounts-search-submit") }}</button>
+</form>
+{%- if rows.is_empty() %}
+<p data-ops-empty>{{ shell.tr.t("ops-tenants-empty") }}</p>
+{%- else %}
+<div class="table-wrap"><table class="table">
+  <thead><tr>
+    <th scope="col">{{ shell.tr.t("ops-col-account") }}</th>
+    <th scope="col">{{ shell.tr.t("ops-col-cycle") }}</th>
+    <th scope="col" class="r">{{ shell.tr.t("ops-col-spend") }}</th>
+    <th scope="col" class="r">{{ shell.tr.t("ops-col-topup") }}</th>
+    <th scope="col" class="r">{{ shell.tr.t("ops-col-concurrency") }}</th>
+    <th scope="col"><span class="visually-hidden">{{ shell.tr.t("ops-col-actions") }}</span></th>
+  </tr></thead>
+  <tbody>
+  {%- for r in rows %}
+  <tr data-account="{{ r.id }}">
+    <th scope="row">{{ r.owner }}<span class="sub mono">{{ r.id }}</span></th>
+    <td class="date">{{ r.cycle }}<span class="sub">{{ shell.tr.n("ops-anchor-day", "day", r.anchor) }}</span></td>
+    <td class="r" data-spend>{{ r.spend }} / {{ r.quota }}{% if r.quota_is_default %}<span class="sub">{{ shell.tr.t("ops-default") }}</span>{% endif %}</td>
+    <td class="r" data-topup>{{ r.topup }}</td>
+    <td class="r">{{ r.concurrency }}{% if r.concurrency_is_default %}<span class="sub">{{ shell.tr.t("ops-default") }}</span>{% endif %}</td>
+    <td class="actions"><a class="btn btn--small" href="/console/ops/accounts/{{ r.id }}/topup" data-topup-link>{{ shell.tr.t("ops-topup-action") }}</a></td>
+  </tr>
+  <tr data-account-tenants="{{ r.id }}">
+    <td colspan="6">
+      <details{% if r.open %} open{% endif %}>
+        <summary>{{ shell.tr.n("ops-account-workspaces", "count", r.tenants.len()) }}</summary>
+        <table class="table">
+          <thead><tr>
+            <th scope="col">{{ shell.tr.t("ops-col-tenant") }}</th>
+            <th scope="col">{{ shell.tr.t("ops-col-status") }}</th>
+            <th scope="col" class="r">{{ shell.tr.t("ops-col-spend") }}</th>
+            <th scope="col" class="r">{{ shell.tr.t("ops-col-sublimit") }}</th>
+            <th scope="col">{{ shell.tr.t("ops-col-created") }}</th>
+          </tr></thead>
+          <tbody>
+          {%- for t in r.tenants %}
+          <tr data-tenant="{{ t.id }}" data-status="{{ t.status_code }}">
+            <th scope="row">{{ t.name }}<span class="sub mono">{{ t.id }}</span></th>
+            <td>{{ t.status }}</td>
+            <td class="r">{{ t.spend }}</td>
+            <td class="r">{{ t.sublimit }}</td>
+            <td class="date">{{ t.created }}</td>
+          </tr>
+          {%- endfor %}
+          </tbody>
+        </table>
+      </details>
+    </td>
+  </tr>
+  {%- endfor %}
+  </tbody>
+</table></div>
+{%- endif %}
+</div>
+{% endblock %}

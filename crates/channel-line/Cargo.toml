@@ -1,0 +1,47 @@
+[package]
+name = "agents-channel-line"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# Fake LINE API server and helpers for other crates' tests.
+testing = []
+
+[dependencies]
+agents-core.workspace = true
+agents-store.workspace = true
+async-trait.workspace = true
+axum.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+futures.workspace = true
+hmac.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+agents-channel-line = { path = ".", features = ["testing"] }
+agents-core = { workspace = true, features = ["testing"] }
+agents-store = { workspace = true, features = ["testing"] }
+tower.workspace = true
+http-body-util.workspace = true
+# Direct SQL on the store's file (inspecting / breaking `line_webhook_events`).
+sqlx.workspace = true
+tempfile.workspace = true
+# Captures logs to check that they carry no message content.
+tracing-subscriber.workspace = true
+tokio.workspace = true

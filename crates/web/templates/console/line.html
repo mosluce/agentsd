@@ -1,0 +1,90 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("line-title") }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shell.tr.t("line-title") }}</h1><p>{{ shell.tr.t1("line-intro", "name", oa_name) }}</p></div></div>
+{%- include "console/errors.html" %}
+<section class="card narrow" id="claim" aria-labelledby="claim-h" style="margin-bottom:var(--space-6)">
+  <h2 id="claim-h">{{ shell.tr.t("line-claim-title") }}</h2>
+  {%- if let Some(c) = claim_code %}
+  <p>{{ shell.tr.t("line-claim-code-label") }}</p>
+  <p class="big-number mono" data-line-code>{{ c.code }}</p>
+  <p class="muted small">{{ c.expires }} {{ shell.tr.t("line-code-once") }}</p>
+  <ol><li>{{ shell.tr.t1("line-claim-step-1", "name", oa_name) }} <a href="{{ add_friend_url }}" target="_blank" rel="noopener">{{ shell.tr.t1("line-add-friend", "name", oa_name) }}<span class="visually-hidden"> {{ shell.tr.t("common-opens-new-tab") }}</span></a>{% if let Some(id) = basic_id %} <span class="muted small" data-line-id>{{ shell.tr.t1("line-search-id", "id", id) }}</span>{% endif %}</li>
+  <li>{{ shell.tr.t("line-claim-step-2") }}<pre class="code">@{{ oa_name }} {{ c.code }}</pre>{{ shell.tr.t("line-claim-step-2-keyword") }}<pre class="code" data-line-claim-keyword>oma {{ c.code }}</pre></li>
+  <li>{{ shell.tr.t("line-claim-step-3") }}</li></ol>
+  <p class="muted small" role="status">{{ shell.tr.t("line-claim-waiting") }}</p>
+  <div hidden data-line-poll="{{ ws_url }}/line/groups.json" data-count="{{ groups.len() }}" data-href="{{ ws_url }}/line"></div>
+  <script src="/console/static/line.js?v={{ shell.assets }}" defer></script>
+  {%- else if capacity_full %}
+  <div class="alert alert--warning" data-line-capacity><span class="alert-icon" aria-hidden="true">!</span>
+  <div class="alert-body"><p class="alert-title">{{ shell.tr.t("line-capacity-title") }}</p><p>{{ shell.tr.t("line-capacity-body") }}</p></div></div>
+  {%- else if tenant_full %}
+  <div class="alert alert--warning" data-line-capacity><span class="alert-icon" aria-hidden="true">!</span>
+  <div class="alert-body"><p class="alert-title">{{ shell.tr.t("line-tenant-limit-title") }}</p><p>{{ shell.tr.t1("line-tenant-limit-body", "max", max_per_tenant) }}</p></div></div>
+  {%- else %}
+  <p>{{ shell.tr.t("line-claim-intro") }}</p>
+  <form method="post" action="{{ ws_url }}/line/claim-code" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+  <button class="btn btn--primary" type="submit">{{ shell.tr.t("line-claim-button") }}</button></form>
+  <p class="small"><a href="{{ add_friend_url }}" target="_blank" rel="noopener">{{ shell.tr.t1("line-add-friend", "name", oa_name) }}<span class="visually-hidden"> {{ shell.tr.t("common-opens-new-tab") }}</span></a>{% if let Some(id) = basic_id %} <span class="muted small" data-line-id>{{ shell.tr.t1("line-search-id", "id", id) }}</span>{% endif %}</p>
+  {%- endif %}
+</section>
+<section class="card narrow" id="trigger" aria-labelledby="trigger-h" style="margin-bottom:var(--space-6)">
+  <h2 id="trigger-h">{{ shell.tr.t("line-keyword-title") }}</h2>
+  <p>{{ shell.tr.t1("line-keyword-intro", "keyword", keyword) }}</p>
+  <p data-line-keyword="{{ keyword }}">{% if keyword_custom %}{{ shell.tr.t1("line-keyword-current", "keyword", keyword) }}{% else %}{{ shell.tr.t1("line-keyword-current-default", "keyword", keyword) }}{% endif %}</p>
+  {%- let keyword_error = errors.get("keyword") %}
+  <form method="post" action="{{ ws_url }}/line/keyword" novalidate class="rows-form"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+  <div class="row{% if keyword_error.is_some() %} field--error{% endif %}">
+    <div><label class="row-label" for="keyword">{{ shell.tr.t("line-keyword-field") }}</label><p class="row-hint" id="keyword-hint">{{ shell.tr.t("line-keyword-hint") }}</p></div>
+    <div class="row-control">
+    {%- if let Some(m) = keyword_error %}<p class="field-error" id="keyword-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+    <input class="input input--short" id="keyword" name="keyword" maxlength="64" placeholder="oma" autocapitalize="off" autocomplete="off" spellcheck="false" value="{{ keyword_input }}"{% if keyword_error.is_some() %} aria-invalid="true" aria-describedby="keyword-hint keyword-error"{% else %} aria-describedby="keyword-hint"{% endif %}></div>
+  </div>
+  <div class="btn-row"><button class="btn btn--primary" type="submit">{{ shell.tr.t("line-keyword-save") }}</button></div>
+  </form>
+  {%- if keyword_custom %}
+  <form method="post" action="{{ ws_url }}/line/keyword" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}"><input type="hidden" name="keyword" value="">
+  <button class="btn btn--small" type="submit" data-line-keyword-reset>{{ shell.tr.t("line-keyword-reset") }}</button></form>
+  {%- endif %}
+  <p class="muted small">{{ shell.tr.t("line-keyword-notice") }}</p>
+</section>
+<section id="groups" aria-labelledby="groups-h" style="margin-bottom:var(--space-6)">
+  <h2 id="groups-h">{{ shell.tr.t("line-groups-title") }}</h2>
+  {%- if groups.is_empty() %}
+  <div class="card narrow"><h3>{{ shell.tr.t("line-groups-empty-title") }}</h3><p>{{ shell.tr.t("line-groups-empty-body") }}</p></div>
+  {%- else %}
+  <div class="table-wrap"><table class="table table--stack">
+    <thead><tr><th scope="col">{{ shell.tr.t("line-col-group") }}</th><th scope="col">{{ shell.tr.t("line-col-agent") }}</th><th scope="col">{{ shell.tr.t("line-col-skill-edits") }}</th><th scope="col">{{ shell.tr.t("line-col-claimed") }}</th><th scope="col"><span class="visually-hidden">{{ shell.tr.t("line-col-actions") }}</span></th></tr></thead>
+    <tbody>
+    {%- for g in groups %}
+      <tr data-line-group="{{ g.id }}"><th scope="row">{{ g.name }}</th>
+      <td data-label="{{ shell.tr.t("line-col-agent") }}"><form method="post" action="{{ ws_url }}/line/groups/{{ g.id }}/agent" novalidate class="btn-row"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+        <label class="visually-hidden" for="agent-{{ g.id }}">{{ shell.tr.t1("line-agent-label", "group", g.name) }}</label>
+        <select class="select" id="agent-{{ g.id }}" name="agent" style="width:auto"><option value=""{% if g.agent_slug.is_empty() %} selected{% endif %}>{{ shell.tr.t("line-agent-none") }}</option>
+        {%- for (slug, label) in g.options %}<option value="{{ slug }}"{% if slug.as_str() == g.agent_slug.as_str() %} selected{% endif %}>{{ label }}</option>{% endfor -%}
+        </select><button class="btn btn--small" type="submit">{{ shell.tr.t("line-agent-save") }}<span class="visually-hidden"> {{ g.name }}</span></button></form></td>
+      <td data-label="{{ shell.tr.t("line-col-skill-edits") }}">{% if g.auto %}<span class="badge badge--warning">{{ shell.tr.t("line-mode-auto") }}</span>
+        <form method="post" action="{{ ws_url }}/line/groups/{{ g.id }}/skill-edits" novalidate class="btn-row"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><input type="hidden" name="mode" value="owner_only"><button class="btn btn--small" type="submit">{{ shell.tr.t("line-mode-to-owner-only") }}<span class="visually-hidden"> {{ g.name }}</span></button></form>
+        {%- else %}<span class="badge badge--neutral">{{ shell.tr.t("line-mode-owner-only") }}</span>
+        <a class="btn btn--small" href="{{ ws_url }}/line/groups/{{ g.id }}/skill-edits">{{ shell.tr.t("line-mode-to-auto") }}<span class="visually-hidden"> {{ g.name }}</span></a>{% endif %}
+        {%- if g.chat_edits_off %}<p class="sub">{{ shell.tr.t("line-mode-chat-off") }}</p>{% endif %}</td>
+      <td data-label="{{ shell.tr.t("line-col-claimed") }}">{{ g.claimed_at }}</td>
+      <td class="actions"><a class="btn btn--small" href="{{ ws_url }}/line/groups/{{ g.id }}/release">{{ shell.tr.t("line-release-link") }}<span class="visually-hidden"> {{ g.name }}</span></a></td></tr>
+    {%- endfor %}
+    </tbody></table></div>
+  {%- endif %}
+</section>
+<section class="card narrow" id="direct" aria-labelledby="direct-h">
+  <h2 id="direct-h">{{ shell.tr.t("line-direct-title") }}</h2>
+  <p>{{ shell.tr.t("line-direct-intro") }}</p>
+  {%- if let Some(i) = identity %}
+  <p data-line-bound><span class="status status--ok">{{ shell.tr.t1("line-direct-bound", "name", i.display_name) }}</span></p>
+  {%- if owner %}<p class="muted small">{{ shell.tr.t1("line-direct-add-friend", "name", oa_name) }} <a href="{{ add_friend_url }}" target="_blank" rel="noopener">{{ shell.tr.t1("line-add-friend", "name", oa_name) }}<span class="visually-hidden"> {{ shell.tr.t("common-opens-new-tab") }}</span></a>{% if let Some(id) = basic_id %} <span class="muted small" data-line-id>{{ shell.tr.t1("line-search-id", "id", id) }}</span>{% endif %}</p>{% endif %}
+  {%- else if line_login %}
+  <p data-line-unbound>{{ shell.tr.t("line-direct-unbound") }}</p>
+  {%- else %}
+  <p class="muted" data-line-unbound>{{ shell.tr.t("line-direct-no-login") }}</p>
+  {%- endif %}
+  <p><a class="btn btn--small" href="/console/account">{{ shell.tr.t("line-direct-account-link") }}</a></p>
+</section>
+{% endblock %}

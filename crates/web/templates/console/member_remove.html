@@ -1,0 +1,21 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t1("members-remove-title", "name", name) }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shell.tr.t1("members-remove-title", "name", name) }}</h1></div></div>
+<section class="card narrow">
+{%- include "console/errors.html" %}
+<p>{{ shell.tr.t("members-remove-body") }}</p>
+{%- if is_self %}
+<div class="alerts"><div class="alert alert--warning"><span class="alert-icon" aria-hidden="true">!</span>
+<div class="alert-body"><p>{{ shell.tr.t("members-remove-self-warning") }}</p></div></div></div>
+{%- endif %}
+{%- if last_owner %}
+<p class="muted">{{ shell.tr.t("members-error-last-owner") }}</p>
+<div class="btn-row"><a class="btn btn--ghost" href="{{ ws_url }}/members">{{ shell.tr.t("common-back") }}</a></div>
+{%- else %}
+<form method="post" action="{{ ws_url }}/members/{{ user_id }}/remove" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+  <div class="btn-row" id="remove"><button class="btn btn--danger" type="submit">{{ shell.tr.t("members-remove-submit") }}</button><a class="btn btn--ghost" href="{{ ws_url }}/members">{{ shell.tr.t("common-cancel") }}</a></div>
+</form>
+{%- endif %}
+</section>
+{% endblock %}

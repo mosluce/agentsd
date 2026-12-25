@@ -1,0 +1,8 @@
+{%- if e.kind == "divider" -%}
+<li class="cw-msg cw-msg--divider" id="m{{ e.seq }}" data-seq="{{ e.seq }}"><span>{{ e.label }}</span></li>
+{%- else -%}
+<li class="cw-msg cw-msg--{{ e.kind }}{% if e.own %} cw-msg--own{% endif %}{% if e.quiet %} cw-msg--quiet{% endif %}" id="m{{ e.seq }}" data-seq="{{ e.seq }}">
+<div class="cw-meta"><span class="cw-author">{{ e.label }}</span> <time datetime="{{ e.time_iso }}">{{ e.time_short }}</time>{% if let Some((k, l)) = e.status %} <span class="cw-status cw-status--{{ k }}" data-status>{{ l }}</span>{% else %} <span class="cw-status" data-status hidden></span>{% endif %}</div>
+<div class="cw-body{% if e.markdown %} md{% endif %}">{{ e.html|safe }}</div>
+</li>
+{%- endif -%}

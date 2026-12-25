@@ -1,0 +1,18 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("schedules-delete-title") }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shell.tr.t("schedules-delete-title") }}</h1></div></div>
+<section class="card narrow">
+<p>{{ shell.tr.t1("schedules-delete-intro", "name", agent_name) }}</p>
+<dl class="kv">
+  <dt>{{ shell.tr.t("schedules-field-prompt") }}</dt><dd class="prewrap">{{ row.prompt }}</dd>
+  <dt>{{ shell.tr.t("schedules-field-cron") }}</dt><dd class="mono">{{ row.cron }} ({{ row.timezone }})</dd>
+  <dt>{{ shell.tr.t("schedules-field-delivery") }}</dt><dd>{{ row.delivery }}</dd>
+  <dt>{{ shell.tr.t("schedules-col-next") }}</dt><dd>{% if row.paused %}{{ row.status }}{% else %}{{ row.next_run }}{% endif %}</dd>
+</dl>
+<p class="muted">{{ shell.tr.t("schedules-delete-hint") }}</p>
+<form method="post" action="{{ ws_url }}/agents/{{ slug }}/schedules/{{ row.id }}/delete" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+  <div class="btn-row"><button class="btn btn--danger" type="submit">{{ shell.tr.t("schedules-delete-submit") }}</button><a class="btn btn--ghost" href="{{ ws_url }}/agents/{{ slug }}/schedules">{{ shell.tr.t("common-cancel") }}</a></div>
+</form>
+</section>
+{% endblock %}

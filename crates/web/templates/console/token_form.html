@@ -1,0 +1,18 @@
+{%- let token_error = errors.get("token-input") %}
+<form method="post" action="{{ ws_url }}/bot" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+{%- if from_setup %}<input type="hidden" name="from" value="setup">{% endif %}
+  <div class="field{% if token_error.is_some() %} field--error{% endif %}">
+    <label for="token-input">{{ shell.tr.t("bot-field-token") }}</label>
+    <p class="hint" id="token-hint">{{ shell.tr.t("bot-field-token-hint") }}</p>
+    {%- if let Some(m) = token_error %}
+    <p class="field-error" id="token-error">{{ shell.tr.msg(m) }}</p>
+    {%- endif %}
+    <input class="input input--mono" id="token-input" name="token" type="password" autocomplete="off" spellcheck="false"{% if token_error.is_some() %} aria-invalid="true" aria-describedby="token-hint token-error"{% else %} aria-describedby="token-hint"{% endif %}>
+  </div>
+  {%- if registered %}
+  <p class="muted small">{{ shell.tr.t("bot-replace-hint") }}</p>
+  <div class="btn-row"><button class="btn btn--primary" type="submit">{{ shell.tr.t("bot-replace-submit") }}</button></div>
+  {%- else %}
+  <div class="btn-row"><button class="btn btn--primary" type="submit">{{ shell.tr.t("bot-register-submit") }}</button></div>
+  {%- endif %}
+</form>

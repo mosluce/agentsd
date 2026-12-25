@@ -1,0 +1,71 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("account-title") }}{% endblock %}
+{% block center %}
+<h1>{{ shell.tr.t("account-title") }}</h1>
+<p class="muted">{{ shell.tr.t("account-intro") }}</p>
+<section class="card" aria-labelledby="ids-h" style="padding:var(--space-4);margin-bottom:var(--space-4)">
+  <h2 id="ids-h">{{ shell.tr.t("account-identities-title") }}</h2>
+  <ul style="list-style:none;padding:0;display:grid;gap:var(--space-3)">
+    {%- for i in identities %}
+    <li data-identity="{{ i.kind }}"><strong>{{ i.label }}</strong> · {{ i.name }}{% if !i.username.is_empty() %} <span class="muted">{{ i.username }}</span>{% endif %}
+      <div class="muted small">{{ shell.tr.t1("account-bound-at", "date", i.bound) }}</div>
+      {%- if can_unbind %}
+      <form method="post" action="/console/account/unbind" novalidate style="margin-top:var(--space-2)"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><input type="hidden" name="kind" value="{{ i.kind }}">
+        <button class="btn btn--small" type="submit">{{ shell.tr.t1("account-unbind", "provider", i.label) }}</button></form>
+      {%- endif %}
+    </li>
+    {%- endfor %}
+  </ul>
+  {%- if test_account %}<p class="muted small" data-test-account>{{ shell.tr.t("account-test-note") }}</p>
+  {%- else if !can_unbind %}<p class="muted small">{{ shell.tr.t("account-unbind-last-note") }}</p>{% endif %}
+  {%- for (kind, label) in bindable %}
+  <form method="post" action="/console/account/bind/{{ kind }}" novalidate style="margin-top:var(--space-3)"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    <button class="btn" type="submit" data-bind="{{ kind }}">{{ shell.tr.t1("account-bind", "provider", label) }}</button></form>
+  {%- endfor %}
+  {%- if !bindable.is_empty() %}<p class="muted small">{{ shell.tr.t("account-bind-note") }}</p>{% endif %}
+</section>
+{%- if !test_account %}
+<section class="card" id="mfa" aria-labelledby="mfa-h" style="padding:var(--space-4);margin-bottom:var(--space-4)" data-mfa-state="{{ mfa.state }}">
+  <h2 id="mfa-h">{{ shell.tr.t("account-mfa-title") }}</h2>
+  {%- if mfa.state == "on" %}
+  <p data-mfa-on>{{ shell.tr.t1("account-mfa-on", "date", mfa.enabled) }}</p>
+  <p class="muted small" data-codes-left="{{ mfa.codes_left }}">{{ shell.tr.t1("account-mfa-codes-left", "count", mfa.codes_left) }}</p>
+  <form method="post" action="/console/account/2fa/recovery-codes" novalidate style="margin-top:var(--space-3)" class="stack"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    <label for="mfa-regen-code">{{ shell.tr.t("account-mfa-regenerate-label") }}</label>
+    <input class="input" id="mfa-regen-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="32">
+    <button class="btn" type="submit" data-mfa-regenerate>{{ shell.tr.t("account-mfa-regenerate") }}</button></form>
+  <form method="post" action="/console/account/2fa/disable" novalidate style="margin-top:var(--space-4)" class="stack"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    <label for="mfa-off-code">{{ shell.tr.t("account-mfa-disable-label") }}</label>
+    <input class="input" id="mfa-off-code" name="code" type="text" autocomplete="one-time-code" maxlength="32">
+    <button class="btn" type="submit" data-mfa-disable>{{ shell.tr.t("account-mfa-disable") }}</button></form>
+  {%- else if mfa.state == "pending" %}
+  <p>{{ shell.tr.t("account-mfa-scan") }}</p>
+  <div data-mfa-qr style="display:inline-block;line-height:0;max-width:100%;overflow:auto">{{ mfa.qr_svg|safe }}</div>
+  <p class="small">{{ shell.tr.t("account-mfa-secret-label") }} <code data-mfa-secret>{{ mfa.secret }}</code></p>
+  <form method="post" action="/console/account/2fa/enable" novalidate class="stack"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    <label for="mfa-enable-code">{{ shell.tr.t("account-mfa-confirm-label") }}</label>
+    <input class="input" id="mfa-enable-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="32">
+    <button class="btn btn--primary" type="submit" data-mfa-enable>{{ shell.tr.t("account-mfa-confirm") }}</button></form>
+  <p class="muted small">{{ shell.tr.t("account-mfa-setup-expiry") }}</p>
+  {%- else %}
+  <p>{{ shell.tr.t("account-mfa-off") }}</p>
+  <form method="post" action="/console/account/2fa/setup" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    <button class="btn btn--primary" type="submit" data-mfa-start>{{ shell.tr.t("account-mfa-start") }}</button></form>
+  {%- endif %}
+  <p class="muted small" style="margin-top:var(--space-4)">{{ shell.tr.t("account-mfa-console-only") }}</p>
+</section>
+{%- endif %}
+<section class="card" aria-labelledby="dm-h" style="padding:var(--space-4)">
+  <h2 id="dm-h">{{ shell.tr.t("account-dm-title") }}</h2>
+  {%- if let Some(name) = dm_workspace %}
+  <p data-dm-workspace>{{ shell.tr.t1("account-dm-current", "name", name) }}</p>
+  {%- else %}
+  <p data-dm-workspace>{{ shell.tr.t("account-dm-none") }}</p>
+  {%- endif %}
+  {%- if dm_choice %}<p><a href="/console/workspaces#dm-workspace">{{ shell.tr.t("account-dm-change") }}</a></p>{% endif %}
+</section>
+<section class="card" aria-labelledby="billing-link-h" style="padding:var(--space-4);margin-top:var(--space-4)">
+  <h2 id="billing-link-h">{{ shell.tr.t("billing-title") }}</h2>
+  <p><a href="/console/account/billing" data-billing-link>{{ shell.tr.t("account-billing-link") }}</a></p>
+</section>
+{% endblock %}

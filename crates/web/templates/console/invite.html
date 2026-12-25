@@ -1,0 +1,31 @@
+{%- if let Some(url) = invite_url %}
+<section class="card{% if guide %} guide-step{% endif %}" id="invite" aria-labelledby="invite-h"{% if !guide %} style="margin-bottom:var(--space-5)"{% endif %}>
+  {%- if let Some(s) = invite_step() %}
+  <h2 id="invite-h" class="{{ s.class }}"><span class="step-icon" aria-hidden="true">{{ s.icon }}</span>{{ shell.tr.t("setup-invite-title") }} <span class="status status--{{ s.tone }}">{{ s.status }}</span></h2>
+  {%- else %}
+  <h2 id="invite-h">{{ shell.tr.t("setup-invite-title") }}</h2>
+  {%- endif %}
+  <p>{{ shell.tr.t("setup-invite-intro") }}</p>
+  <div class="field">
+    <label for="invite-url">{{ shell.tr.t("setup-invite-url-label") }}</label>
+    <p class="hint" id="invite-hint">{{ shell.tr.t("common-copy-hint") }}</p>
+    <div class="copy-field"><input class="input" id="invite-url" readonly aria-describedby="invite-hint" value="{{ url }}">
+    <a class="btn" href="{{ url }}" target="_blank" rel="noopener">{{ shell.tr.t("setup-invite-open") }}<span class="visually-hidden"> {{ shell.tr.t("common-opens-new-tab") }}</span></a></div>
+  </div>
+  {%- if guide %}
+  <p>{{ shell.tr.t("setup-invite-perms") }}</p>
+  <ul class="small">{% for p in permissions %}<li>{{ p }}</li>{% endfor %}</ul>
+  {%- endif %}
+  <p class="muted small">{{ shell.tr.t("setup-invite-manage-note") }}</p>
+  <p class="muted small">{{ shell.tr.t("setup-invite-reactions-note") }}</p>
+</section>
+{%- else %}
+<section class="card{% if guide %} guide-step{% endif %}" id="invite" aria-labelledby="invite-h"{% if !guide %} style="margin-bottom:var(--space-5)"{% endif %}>
+  {%- if let Some(s) = invite_step() %}
+  <h2 id="invite-h" class="{{ s.class }}"><span class="step-icon" aria-hidden="true">{{ s.icon }}</span>{{ shell.tr.t("setup-invite-title") }} <span class="status status--{{ s.tone }}">{{ s.status }}</span></h2>
+  {%- else %}
+  <h2 id="invite-h">{{ shell.tr.t("setup-invite-title") }}</h2>
+  {%- endif %}
+  <p class="muted">{{ shell.tr.t("setup-invite-needs-token") }}</p>
+</section>
+{%- endif %}

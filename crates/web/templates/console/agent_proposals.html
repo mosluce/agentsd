@@ -1,0 +1,45 @@
+<section class="panel{% if !s.pending.is_empty() %} todo{% endif %}" id="proposals" aria-labelledby="proposals-h">
+<div class="panel-head"><h2 id="proposals-h">{{ shell.tr.t("proposals-title") }}</h2>{% if !s.pending.is_empty() %}<span class="badge badge--warning">{{ shell.tr.n("proposals-pending-count", "count", s.pending.len()) }}</span>{% endif %}</div>
+<div class="panel-body"><p class="muted small">{{ shell.tr.t("proposals-intro") }}</p></div>
+<div class="panel-body">
+{%- if s.pending.is_empty() %}
+<p>{{ shell.tr.t("proposals-none") }}</p>
+{%- else %}
+<div class="stack">
+{%- for p in s.pending %}
+<article class="card" id="proposal-{{ p.id }}" aria-labelledby="proposal-{{ p.id }}-h">
+<div class="card-title"><h3 id="proposal-{{ p.id }}-h">{{ p.title }}</h3><span class="muted small">{{ shell.tr.t2("proposals-requested", "name", p.requester, "date", p.created) }}</span></div>
+<dl class="kv">
+{%- for f in p.fields %}
+<dt>{{ f.label }}</dt><dd>{% if let Some(b) = f.before %}<del class="diff-before{% if f.mono %} mono{% endif %}{% if f.long %} prewrap{% endif %}"><span class="visually-hidden">{{ shell.tr.t("proposals-before") }} </span>{{ b }}</del> <span aria-hidden="true">→</span> <span class="visually-hidden">{{ shell.tr.t("proposals-after") }} </span>{% endif %}<span class="{% if f.mono %}mono{% endif %}{% if f.long %} prewrap{% endif %}">{{ f.value }}</span></dd>
+{%- endfor %}
+</dl>
+<p class="small muted">{{ shell.tr.t1("proposals-expires", "date", p.expires) }}</p>
+<div class="btn-row">
+<form method="post" action="{{ ws_url }}/agents/{{ s.slug }}/proposals/{{ p.id }}/approve" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--primary btn--small" type="submit">{{ shell.tr.t("proposals-approve") }}</button></form>
+<form method="post" action="{{ ws_url }}/agents/{{ s.slug }}/proposals/{{ p.id }}/reject" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--small" type="submit">{{ shell.tr.t("proposals-reject") }}</button></form>
+</div>
+</article>
+{%- endfor %}
+</div>
+{%- endif %}
+<details class="disclosure" id="proposal-history" style="margin-top:var(--space-4)"><summary>{{ shell.tr.n("proposals-history-title", "days", 30) }}</summary><div class="disclosure-body">
+{%- if s.history.is_empty() %}
+<p class="muted">{{ shell.tr.t("proposals-history-none") }}</p>
+{%- else %}
+<div class="table-wrap"><table class="table table--stack">
+<thead><tr><th scope="col">{{ shell.tr.t("proposals-col-proposal") }}</th><th scope="col">{{ shell.tr.t("proposals-col-requester") }}</th><th scope="col">{{ shell.tr.t("proposals-col-decider") }}</th><th scope="col">{{ shell.tr.t("proposals-col-result") }}</th></tr></thead>
+<tbody>
+{%- for h in s.history %}
+<tr>
+<th scope="row" class="col-wide">{{ h.kind }}<span class="sub clamp">{{ h.prompt }}</span></th>
+<td data-label="{{ shell.tr.t("proposals-col-requester") }}">{{ h.requester }}<span class="sub num">{{ h.created }}</span></td>
+<td data-label="{{ shell.tr.t("proposals-col-decider") }}">{{ h.decider }}<span class="sub num">{{ h.decided }}</span></td>
+<td data-label="{{ shell.tr.t("proposals-col-result") }}"><span class="status status--{{ h.tone }}">{{ h.result }}</span>{% if let Some(r) = h.reason %}<span class="sub">{{ r }}</span>{% endif %}</td>
+</tr>
+{%- endfor %}
+</tbody></table></div>
+{%- endif %}
+</div></details>
+</div>
+</section>

@@ -1,0 +1,49 @@
+{% extends "console/base.html" %}
+{% block title %}{{ head.name }}{% endblock %}
+{% block content %}
+{%- include "console/agent_head.html" %}
+{%- let image_error = errors.get("image_generation") %}
+<form method="post" action="{{ action }}" novalidate class="rows-form"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><input type="hidden" name="section" value="tools">
+<div class="row">
+  <div><span class="row-label" id="network-label">{{ shell.tr.t("agents-field-network") }}</span><p class="row-hint">{{ shell.tr.t("agents-field-network-hint") }}</p></div>
+  <div class="row-control">
+  <div class="opts" id="network" role="radiogroup" aria-labelledby="network-label">
+    <label class="opt-row"><input type="radio" name="network" value="none"{% if !egress() %} checked{% endif %}><div><strong>{{ shell.tr.t("agents-network-none") }}</strong><span>{{ shell.tr.t("agents-network-none-hint") }}</span></div></label>
+    <label class="opt-row"><input type="radio" name="network" value="egress"{% if egress() %} checked{% endif %}><div><strong>{{ shell.tr.t("agents-network-egress") }}</strong><span>{{ shell.tr.t("agents-network-egress-warning") }}</span></div></label>
+  </div>
+  {%- if egress_unavailable %}
+  <div class="alerts" id="egress-unavailable"><div class="alert alert--warning" role="status"><span class="alert-icon" aria-hidden="true">!</span>
+  <div class="alert-body"><p class="alert-title">{{ shell.tr.t("alert-egress-unavailable-title") }}</p><p>{{ shell.tr.t("agents-network-egress-unavailable") }}</p></div></div></div>
+  {%- endif %}
+  </div>
+</div>
+<div class="row" id="schedule_tools">
+  <div><span class="row-label">{{ shell.tr.t("agents-field-schedule-tools") }}</span><p class="row-hint">{{ shell.tr.t("agents-field-schedule-tools-hint") }}</p></div>
+  <div class="row-control">
+  <input type="hidden" name="schedule_tools" value="0">
+  <label class="switch-row"><input type="checkbox" name="schedule_tools" value="1"{% if v.schedule_tools %} checked{% endif %}><div>{{ shell.tr.t("agents-schedule-tools") }}<span>{{ shell.tr.t("agents-schedule-tools-hint") }}</span></div></label></div>
+</div>
+<div class="row" id="chat_skill_edits">
+  <div><span class="row-label">{{ shell.tr.t("agents-field-chat-skill-edits") }}</span><p class="row-hint">{{ shell.tr.t("agents-field-chat-skill-edits-hint") }}</p></div>
+  <div class="row-control">
+  <input type="hidden" name="chat_skill_edits" value="0">
+  <label class="switch-row"><input type="checkbox" name="chat_skill_edits" value="1"{% if v.chat_skill_edits %} checked{% endif %}><div>{{ shell.tr.t("agents-chat-skill-edits") }}<span>{{ shell.tr.t("agents-chat-skill-edits-hint") }}</span></div></label></div>
+</div>
+<div class="row{% if image_error.is_some() %} field--error{% endif %}" id="image_generation">
+  <div><span class="row-label">{{ shell.tr.t("agents-field-image-generation") }}</span><p class="row-hint">{{ shell.tr.t("agents-field-image-generation-hint") }}</p></div>
+  <div class="row-control">
+  {%- if let Some(m) = image_error %}<p class="field-error" id="image-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+  {%- if image.available %}
+  <input type="hidden" name="image_generation" value="0">
+  <label class="switch-row"><input type="checkbox" name="image_generation" value="1"{% if image.enabled %} checked{% endif %}><div>{{ shell.tr.t("agents-image-generation") }}<span>{{ shell.tr.t("agents-image-generation-hint") }}</span></div></label>
+  {%- else %}
+  <label class="switch-row"><input type="checkbox" disabled{% if image.enabled %} checked{% endif %}><div>{{ shell.tr.t("agents-image-generation") }}<span id="image-unavailable">{{ image.reason }}</span></div></label>
+  {%- endif %}
+  {%- if image.needs_drive %}
+  <p class="muted" id="image-needs-drive">{{ shell.tr.t("agents-image-needs-drive") }} <a href="{{ image.google_url }}">{{ shell.tr.t("agents-tab-google") }}</a></p>
+  {%- endif %}
+  </div>
+</div>
+<div class="savebar"><span class="muted">{{ shell.tr.t("agents-save-section-note") }}</span><a class="btn" href="{{ ws_url }}/agents">{{ shell.tr.t("common-cancel") }}</a><button class="btn btn--primary" type="submit">{{ shell.tr.t("agents-save-tools") }}</button></div>
+</form>
+{% endblock %}

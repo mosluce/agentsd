@@ -1,0 +1,13 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("suspended-title") }}{% endblock %}
+{% block center %}
+<section class="card narrow" style="padding:var(--space-6)">
+  <h1>{{ shell.tr.t("suspended-title") }}</h1>
+  <p>{{ shell.tr.t("suspended-body") }}</p>
+  {%- if let Some(url) = support_url %}
+  <p><a class="btn btn--primary" href="{{ url }}" target="_blank" rel="noopener">{{ shell.tr.t("common-contact-operator") }}<span class="visually-hidden"> {{ shell.tr.t("common-opens-new-tab") }}</span></a></p>
+  {%- endif %}
+  <p class="muted small">{{ shell.tr.t("settings-workspace-id") }}: <span class="mono">{{ ws_id }}</span></p>
+  <p><a href="/console/workspaces">{{ shell.tr.t("error-404-action") }}</a></p>
+</section>
+{% endblock %}

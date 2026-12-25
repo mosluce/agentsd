@@ -1,0 +1,61 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t1("ops-topup-title", "name", owner) }}{% endblock %}
+{% block center %}
+<div class="ops" data-ops-page="topup" data-account="{{ account_id }}">
+{%- include "console/ops_nav.html" %}
+<h2>{{ shell.tr.t1("ops-topup-title", "name", owner) }}</h2>
+<p class="muted" data-workspaces>{{ shell.tr.t1("ops-topup-workspaces", "names", workspaces) }}</p>
+<p data-balance>{{ shell.tr.t1("ops-topup-balance", "amount", balance) }}</p>
+<section class="card" aria-labelledby="topup-h" style="padding:var(--space-4);margin-bottom:var(--space-4);max-width:30rem">
+  <h3 id="topup-h">{{ shell.tr.t("ops-topup-form-title") }}</h3>
+  {%- include "console/errors.html" %}
+  <form method="post" action="/console/ops/accounts/{{ account_id }}/topup" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    {%- let amount_error = errors.get("topup-amount") %}
+    <div class="field{% if amount_error.is_some() %} field--error{% endif %}">
+      <label for="topup-amount">{{ shell.tr.t("ops-topup-field-amount") }}</label>
+      {%- if let Some(m) = amount_error %}<p class="field-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+      <input class="input" id="topup-amount" name="amount" inputmode="decimal" value="{{ amount }}">
+    </div>
+    {%- let note_error = errors.get("topup-note") %}
+    <div class="field{% if note_error.is_some() %} field--error{% endif %}">
+      <label for="topup-note">{{ shell.tr.t("ops-topup-field-note") }}</label>
+      <p class="hint">{{ shell.tr.t("ops-topup-field-note-hint") }}</p>
+      {%- if let Some(m) = note_error %}<p class="field-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+      <input class="input" id="topup-note" name="note" maxlength="{{ max_note }}" value="{{ note }}">
+    </div>
+    {%- let code_error = errors.get("topup-code") %}
+    <div class="field{% if code_error.is_some() %} field--error{% endif %}">
+      <label for="topup-code">{{ shell.tr.t("ops-topup-field-code") }}</label>
+      <p class="hint">{{ shell.tr.t("ops-topup-field-code-hint") }}</p>
+      {%- if let Some(m) = code_error %}<p class="field-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+      <input class="input" id="topup-code" name="code" autocomplete="one-time-code" maxlength="32">
+    </div>
+    <div class="btn-row"><button class="btn btn--primary" type="submit" data-topup-submit>{{ shell.tr.t("ops-topup-submit") }}</button></div>
+  </form>
+  <p class="muted small" style="margin-top:var(--space-3)">{{ shell.tr.t("ops-topup-correction-note") }}</p>
+</section>
+<h3>{{ shell.tr.t("ops-ledger-title") }}</h3>
+{%- if ledger.is_empty() %}
+<p data-ops-empty>{{ shell.tr.t("ops-ledger-empty") }}</p>
+{%- else %}
+<div class="table-wrap"><table class="table" data-ledger>
+  <thead><tr>
+    <th scope="col">{{ shell.tr.t("ops-col-time") }}</th>
+    <th scope="col">{{ shell.tr.t("ops-col-kind") }}</th>
+    <th scope="col" class="r">{{ shell.tr.t("ops-col-amount") }}</th>
+    <th scope="col">{{ shell.tr.t("ops-col-note") }}</th>
+  </tr></thead>
+  <tbody>
+  {%- for e in ledger %}
+  <tr>
+    <td class="date">{{ e.at }}</td>
+    <td>{{ e.kind }}{% if !e.month.is_empty() %}<span class="sub">{{ e.month }}</span>{% endif %}</td>
+    <td class="r mono">{{ e.amount }}</td>
+    <td>{{ e.note }}{% if !e.source.is_empty() %}<span class="sub">{{ shell.tr.t1("ops-ledger-source", "name", e.source) }}</span>{% endif %}</td>
+  </tr>
+  {%- endfor %}
+  </tbody>
+</table></div>
+{%- endif %}
+</div>
+{% endblock %}

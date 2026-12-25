@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>This workspace is suspended · Agents</title>
+<link rel="stylesheet" href="console.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="app-header">
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">A</span>Agents</a>
+  <span class="header-spacer"></span>
+  <details class="menu">
+    <summary aria-label="Language: English"><span class="label">English</span></summary>
+    <div class="menu-panel">
+      <form method="post" action="/console/lang">
+        <input type="hidden" name="csrf" value="mock">
+        <input type="hidden" name="next" value="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/">
+        <ul><li><button type="submit" name="lang" value="en" lang="en" aria-current="true">English</button></li><li><button type="submit" name="lang" value="zh-Hant" lang="zh-Hant">繁體中文</button></li><li><button type="submit" name="lang" value="ja" lang="ja">日本語</button></li></ul>
+      </form>
+    </div>
+  </details>
+</header>
+<main id="main" class="center-page" tabindex="-1">
+<p class="mock-note">Mockup: every /console/w/{ws}/* page renders this while suspended; POSTs return 409.</p>
+<section class="card narrow" style="padding:var(--space-6)">
+  <h1>This workspace is suspended</h1>
+  <p>Your data is safe, but the bot is offline and agents and schedules are paused. Contact your platform operator to restore access.</p>
+  <p class="muted small">Workspace ID: <span class="mono">3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c</span></p>
+  <p><a href="workspaces.html">Go to your workspaces</a></p>
+</section>
+</main>
+<footer class="footer">
+  <a href="#">Documentation</a>
+  <span>Version 0.4.0</span>
+</footer>
+</body>
+</html>

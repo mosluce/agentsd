@@ -1,0 +1,32 @@
+{% extends "console/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title }}</h1><p class="muted">{{ shell.tr.t("schedules-form-intro") }}</p></div></div>
+{%- include "console/errors.html" %}
+{%- let cron_error = errors.get("cron") %}
+{%- let timezone_error = errors.get("timezone") %}
+{%- let prompt_error = errors.get("prompt") %}
+{%- let delivery_error = errors.get("delivery") %}
+<form method="post" action="{{ action }}" novalidate class="form"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+<div class="field{% if prompt_error.is_some() %} field--error{% endif %}"><label for="prompt">{{ shell.tr.t("schedules-field-prompt") }}</label>
+<p class="hint" id="prompt-hint">{{ prompt_hint }}</p>
+{%- if let Some(m) = prompt_error %}<p class="field-error" id="prompt-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+<textarea class="textarea" id="prompt" name="prompt" rows="6"{% if prompt_error.is_some() %} aria-invalid="true" aria-describedby="prompt-hint prompt-error"{% else %} aria-describedby="prompt-hint"{% endif %}>{{ v.prompt }}</textarea></div>
+<div class="field{% if cron_error.is_some() %} field--error{% endif %}"><label for="cron">{{ shell.tr.t("schedules-field-cron") }}</label>
+<p class="hint" id="cron-hint">{{ shell.tr.t("schedules-field-cron-hint") }}</p>
+{%- if let Some(m) = cron_error %}<p class="field-error" id="cron-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+<input class="input input--mono input--short" id="cron" name="cron" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="0 9 * * 1-5" value="{{ v.cron }}"{% if cron_error.is_some() %} aria-invalid="true" aria-describedby="cron-hint cron-error"{% else %} aria-describedby="cron-hint"{% endif %}></div>
+<div class="field{% if timezone_error.is_some() %} field--error{% endif %}"><label for="timezone">{{ shell.tr.t("schedules-field-timezone") }}</label>
+<p class="hint" id="timezone-hint">{{ shell.tr.t("schedules-field-timezone-hint") }}</p>
+{%- if let Some(m) = timezone_error %}<p class="field-error" id="timezone-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+<input class="input input--mono input--short" id="timezone" name="timezone" list="timezones" autocapitalize="off" autocomplete="off" spellcheck="false" value="{{ v.timezone }}"{% if timezone_error.is_some() %} aria-invalid="true" aria-describedby="timezone-hint timezone-error"{% else %} aria-describedby="timezone-hint"{% endif %}>
+<datalist id="timezones">{% for tz in timezones %}<option value="{{ tz }}">{% endfor %}</datalist></div>
+<div class="field{% if delivery_error.is_some() %} field--error{% endif %}"><label for="delivery">{{ shell.tr.t("schedules-field-delivery") }}</label>
+<p class="hint" id="delivery-hint">{% if no_channels %}{{ shell.tr.t("schedules-field-delivery-hint-no-channels") }}{% else %}{{ shell.tr.t("schedules-field-delivery-hint") }}{% endif %}</p>
+{%- if let Some(m) = delivery_error %}<p class="field-error" id="delivery-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+<select class="select" id="delivery" name="delivery"{% if delivery_error.is_some() %} aria-invalid="true" aria-describedby="delivery-hint delivery-error"{% else %} aria-describedby="delivery-hint"{% endif %}>
+{%- for c in choices %}<option value="{{ c.value }}"{% if c.selected %} selected{% endif %}>{{ c.label }}</option>{% endfor -%}
+</select></div>
+<div class="btn-row"><button class="btn btn--primary" type="submit">{% if editing %}{{ shell.tr.t("schedules-edit-submit") }}{% else %}{{ shell.tr.t("schedules-new-submit") }}{% endif %}</button><a class="btn btn--ghost" href="{{ ws_url }}/agents/{{ slug }}/schedules">{{ shell.tr.t("common-cancel") }}</a></div>
+</form>
+{% endblock %}

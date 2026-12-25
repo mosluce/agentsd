@@ -1,0 +1,38 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("search-title") }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shell.tr.t("search-title") }}</h1></div></div>
+{%- if let Some(ws) = shell.ws %}
+<form method="get" action="/console/w/{{ ws.id }}/search" role="search" class="cs-page-form">
+  <label class="visually-hidden" for="cs-page-q">{{ shell.tr.t("search-label") }}</label>
+  <input class="input" type="search" id="cs-page-q" name="q" value="{{ q }}" placeholder="{{ shell.tr.t("search-placeholder") }}" autocomplete="off" maxlength="100">
+  <button class="btn btn--primary" type="submit">{{ shell.tr.t("search-submit") }}</button>
+</form>
+{%- endif %}
+{%- if q.trim().is_empty() %}
+<p class="muted">{{ shell.tr.t("search-hint") }}</p>
+{%- else if results.hits.is_empty() %}
+<section class="card narrow cs-empty" aria-labelledby="cs-empty-h">
+  <h2 id="cs-empty-h">{{ shell.tr.t1("search-empty-title", "query", q) }}</h2>
+  <p>{{ shell.tr.t("search-empty-body") }}</p>
+  {%- if !others.is_empty() %}
+  <h3>{{ shell.tr.t("search-other-workspaces") }}</h3>
+  <ul class="cs-workspaces">
+    {%- for (id, name) in others %}
+    <li><a href="/console/w/{{ id }}/search?q={{ q|urlencode }}">{{ name }}</a></li>
+    {%- endfor %}
+  </ul>
+  {%- endif %}
+  <p><a href="/console/workspaces">{{ shell.tr.t("search-all-workspaces") }}</a></p>
+</section>
+{%- else %}
+<ul class="cs-results" aria-label="{{ shell.tr.t("search-results-label") }}">
+  {%- for hit in results.hits %}
+  <li><a href="{{ hit.href }}"><strong>{{ hit.label }}</strong><span>{{ hit.location }}</span></a></li>
+  {%- endfor %}
+</ul>
+{%- if results.truncated %}
+<p class="muted">{{ shell.tr.n("search-truncated", "count", 20) }}</p>
+{%- endif %}
+{%- endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+<section class="panel" id="schedules" aria-labelledby="schedules-h">
+<div class="panel-head"><h2 id="schedules-h">{{ shell.tr.t("schedules-title") }}</h2><span class="muted small">{{ s.summary }}</span></div>
+<div class="panel-body"><p class="muted small">{{ shell.tr.t("schedules-intro") }}</p></div>
+{%- if s.rows.is_empty() %}
+<div class="panel-body"><p>{{ shell.tr.t("schedules-empty") }}</p></div>
+{%- else %}
+<div class="table-wrap"><table class="table table--stack">
+<thead><tr><th scope="col">{{ shell.tr.t("schedules-col-schedule") }}</th><th scope="col">{{ shell.tr.t("schedules-field-delivery") }}</th><th scope="col">{{ shell.tr.t("schedules-col-status") }}</th><th scope="col">{{ shell.tr.t("schedules-col-next") }}</th><th scope="col">{{ shell.tr.t("schedules-col-last") }}</th><th scope="col"><span class="visually-hidden">{{ shell.tr.t("agents-col-actions") }}</span></th></tr></thead>
+<tbody>
+{%- for r in s.rows %}
+<tr id="schedule-{{ r.id }}">
+<th scope="row" class="col-wide"><span class="clamp">{{ r.prompt }}</span><span class="sub mono">{{ r.cron }} · {{ r.timezone }}</span></th>
+<td data-label="{{ shell.tr.t("schedules-field-delivery") }}">{{ r.delivery }}</td>
+<td data-label="{{ shell.tr.t("schedules-col-status") }}"><span class="status status--{{ r.tone }}">{{ r.status }}</span></td>
+<td data-label="{{ shell.tr.t("schedules-col-next") }}">{% if r.paused %}<span class="muted">—</span>{% else %}<span class="num">{{ r.next_run }}</span>{% endif %}</td>
+<td data-label="{{ shell.tr.t("schedules-col-last") }}">{% if let Some(l) = r.last_run %}<span class="status status--{{ l.tone }}">{{ l.result }}</span><span class="sub num">{{ l.when }}</span>
+{%- if let Some(err) = l.delivery_error %}<span class="sub tone-danger">{{ shell.tr.t1("schedules-delivery-failed", "error", err) }}</span>{% endif %}{% else %}<span class="muted">{{ shell.tr.t("schedules-last-none") }}</span>{% endif %}</td>
+<td class="actions actions--wrap"><div class="btn-row"><a class="btn btn--small" href="{{ ws_url }}/agents/{{ s.slug }}/schedules/{{ r.id }}">{{ shell.tr.t("common-edit") }}</a>
+{%- if r.paused %}
+<form method="post" action="{{ ws_url }}/agents/{{ s.slug }}/schedules/{{ r.id }}/resume" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--small btn--ghost" type="submit">{{ shell.tr.t("schedules-resume") }}</button></form>
+{%- else %}
+<form method="post" action="{{ ws_url }}/agents/{{ s.slug }}/schedules/{{ r.id }}/pause" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--small btn--ghost" type="submit">{{ shell.tr.t("schedules-pause") }}</button></form>
+{%- endif %}
+<form method="post" action="{{ ws_url }}/agents/{{ s.slug }}/schedules/{{ r.id }}/run" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--small btn--ghost" type="submit">{{ shell.tr.t("schedules-run-now") }}</button></form>
+<a class="btn btn--small btn--ghost" href="{{ ws_url }}/agents/{{ s.slug }}/schedules/{{ r.id }}/delete">{{ shell.tr.t("schedules-delete") }}</a></div></td>
+</tr>
+{%- endfor %}
+</tbody></table></div>
+{%- endif %}
+<div class="panel-body"><p>{% if s.can_add %}<a class="btn" href="{{ ws_url }}/agents/{{ s.slug }}/schedules/new">{{ shell.tr.t("schedules-add") }}</a>{% else %}<span class="muted small">{{ shell.tr.t("schedules-limit-reached") }}</span>{% endif %}</p></div>
+</section>

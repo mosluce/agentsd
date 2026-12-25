@@ -1,0 +1,31 @@
+[package]
+name = "agents-channel-discord"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+agents-core.workspace = true
+agents-store.workspace = true
+async-trait.workspace = true
+chrono.workspace = true
+poise.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serenity.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+unicode-width.workspace = true
+
+[dev-dependencies]
+agents-core = { workspace = true, features = ["testing"] }
+axum.workspace = true
+serde_json.workspace = true
+tokio.workspace = true

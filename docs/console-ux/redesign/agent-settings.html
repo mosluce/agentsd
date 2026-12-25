@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>設計稿審閱：設定 · oh my agent</title>
+<link rel="stylesheet" href="redesign.css">
+<link rel="stylesheet" href="agent.css">
+</head>
+<body>
+<div class="mock-bar"><span>Mockup：Agent 頁，「設定」分頁</span><a href="index.html">回到 mockup 索引</a></div>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<div class="app">
+  <nav class="side" aria-label="工作區導覽">
+    <a class="wordmark" href="#"><span class="oh">oh</span>&nbsp;my agent</a>
+    <details class="menu ws"><summary aria-label="目前的工作區：SUPER 8 Studio，切換工作區"><span><span class="ws-name">SUPER 8 Studio</span><span class="ws-role">擁有者</span></span></summary></details>
+    <ul class="nav">
+      <li><a href="overview.html">總覽</a></li>
+      <li><a href="agents.html" aria-current="page">Agent<span class="count" aria-label="2 個待核准提案">2</span></a></li>
+      <li><a href="#">Discord bot</a></li>
+      <li><a href="#">伺服器與 role</a></li>
+      <li><a href="#">用量</a></li>
+    </ul>
+    <div class="nav-sep" role="presentation"></div>
+    <ul class="nav"><li><a href="#">成員</a></li><li><a href="#">設定</a></li></ul>
+    <div class="side-foot"><div class="me"><span class="avatar" aria-hidden="true">MO</span><span>demo</span></div></div>
+  </nav>
+
+  <main id="main" class="main" tabindex="-1"><div class="main-inner">
+    <p class="crumb"><a href="agents.html">Agent</a> / 設計稿審閱</p>
+    <div class="agent-head">
+      <div>
+        <h1>設計稿審閱 <span class="status status--ok">啟用中</span></h1>
+        <div class="agent-meta">
+          <span class="mono">claude-opus-5-5</span><span>推理強度：高</span><span>本月 $6.83</span>
+        </div>
+      </div>
+      <div class="bind"><code>/agent bind agent:design-review</code><button class="btn btn--sm" type="button">複製</button></div>
+    </div>
+
+    <nav class="tabs" aria-label="Agent 分頁">
+      <a href="agent-settings.html" aria-current="page">設定</a>
+      <a href="agent-tools.html">工具與權限</a>
+      <a href="agent-schedules.html">排程<span class="count" aria-label="1 個待核准提案">1</span></a>
+      <a href="agent-advanced.html">進階</a>
+    </nav>
+
+    <form class="rows-form" action="#" method="post">
+      <div class="row">
+        <div><label class="row-label" for="name">名稱</label><p class="row-hint">顯示在 console 中，最多 80 個字元。</p></div>
+        <div class="row-control"><input class="input" id="name" value="設計稿審閱"></div>
+      </div>
+      <div class="row">
+        <div><label class="row-label" for="slug">Agent ID</label><p class="row-hint">在 Discord 綁定時使用。小寫英文、數字、- 與 _。</p></div>
+        <div class="row-control"><input class="input input--mono input--short" id="slug" value="design-review"><p class="field-note">改了 ID，已綁定的 channel 會繼續運作；之後執行 /agent bind 請用新的 ID。</p></div>
+      </div>
+      <div class="row">
+        <div><label class="row-label" for="model">模型</label><p class="row-hint">平台模型使用平台憑證；標示 workspace Key 的模型使用你在設定登記的 Key。</p></div>
+        <div class="row-control">
+          <select class="select" id="model">
+            <optgroup label="Claude">
+              <option selected>claude-opus-5-5：輸入 $15／輸出 $75（每百萬 token）</option>
+              <option>claude-sonnet-5-5：輸入 $3／輸出 $15（每百萬 token）</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div><span class="row-label" id="effort-l">推理強度</span><p class="row-hint">越高越仔細，但較慢、費用較高。</p></div>
+        <div class="row-control">
+          <div class="pick" role="radiogroup" aria-labelledby="effort-l">
+            <label><input type="radio" name="effort" value="low">低</label>
+            <label><input type="radio" name="effort" value="medium">中</label>
+            <label><input type="radio" name="effort" value="high" checked>高</label>
+            <label><input type="radio" name="effort" value="xhigh">極高</label>
+            <label><input type="radio" name="effort" value="max">最高</label>
+          </div>
+          <dl class="pick-hints">
+            <dt>低</dt><dd>最快，適合簡單問題</dd>
+            <dt>中</dt><dd>速度與品質平衡，適合作為預設</dd>
+            <dt>高</dt><dd>更仔細的推理，適合較難的任務</dd>
+            <dt>極高、最高</dt><dd>複雜的多步驟工作；費用最高</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="row">
+        <div><label class="row-label" for="ins">指示 <span class="opt">選填</span></label><p class="row-hint">告訴 Agent 它的角色、回答方式與應避免的事。最多 32,000 個字元。</p></div>
+        <div class="row-control"><textarea class="textarea" id="ins">審閱上傳的設計稿，從可讀性、對比與一致性三方面給出具體建議。
+
+回覆格式：
+1. 先用一句話總結整體印象
+2. 依重要性列出 3 到 5 個問題，每個附上修改方向
+3. 不確定的地方直接說明，不要猜測</textarea></div>
+      </div>
+      <div class="savebar"><span class="muted">只會儲存這個分頁的欄位。</span><a class="btn" href="#">取消</a><button class="btn btn--primary" type="submit">儲存設定</button></div>
+    </form>
+  </div></main>
+</div>
+</body>
+</html>

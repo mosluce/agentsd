@@ -1,0 +1,49 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("agents-create-title") }}{% endblock %}
+{% block content %}
+<nav aria-label="{{ shell.tr.t("agents-breadcrumb") }}"><p class="crumb"><a href="{{ ws_url }}/agents">{{ shell.tr.t("agents-title") }}</a> / {{ shell.tr.t("agents-create-title") }}</p></nav>
+<div class="page-head"><div><h1>{{ shell.tr.t("agents-create-title") }}</h1><p>{{ shell.tr.t("agents-new-lead") }}</p></div></div>
+{%- include "console/errors.html" %}
+{%- let name_error = errors.get("name") %}
+{%- let slug_error = errors.get("slug") %}
+{%- let model_error = errors.get("model") %}
+{%- let instructions_error = errors.get("instructions") %}
+<form method="post" action="{{ ws_url }}/agents" novalidate class="rows-form create"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+{%- if !v.from.is_empty() %}<input type="hidden" name="from" value="{{ v.from }}">{% endif %}
+<div class="row{% if name_error.is_some() %} field--error{% endif %}">
+  <div><label class="row-label" for="name">{{ shell.tr.t("agents-field-name") }}</label><p class="row-hint" id="name-hint">{{ name_hint }}</p></div>
+  <div class="row-control">
+  {%- if let Some(m) = name_error %}<p class="field-error" id="name-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+  <input class="input" id="name" name="name" maxlength="80" value="{{ v.name }}"{% if name_error.is_some() %} aria-invalid="true" aria-describedby="name-hint name-error"{% else %} aria-describedby="name-hint"{% endif %}></div>
+</div>
+<div class="row{% if slug_error.is_some() %} field--error{% endif %}">
+  <div><label class="row-label" for="slug">{{ shell.tr.t("agents-field-slug") }}</label><p class="row-hint" id="slug-hint">{{ shell.tr.t("agents-field-slug-hint") }}</p></div>
+  <div class="row-control">
+  {%- if let Some(m) = slug_error %}<p class="field-error" id="slug-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+  <input class="input input--mono input--short" id="slug" name="slug" maxlength="63" autocapitalize="off" autocomplete="off" spellcheck="false" value="{{ v.slug }}"{% if slug_error.is_some() %} aria-invalid="true" aria-describedby="slug-hint slug-error"{% else %} aria-describedby="slug-hint"{% endif %}></div>
+</div>
+<div class="row{% if model_error.is_some() %} field--error{% endif %}">
+  <div><label class="row-label" for="model">{{ shell.tr.t("agents-field-model") }}</label><p class="row-hint" id="model-hint">{{ shell.tr.t("agents-field-model-hint") }}</p></div>
+  <div class="row-control">
+  {%- if let Some(m) = model_error %}<p class="field-error" id="model-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+  <select class="select" id="model" name="model"{% if model_error.is_some() %} aria-invalid="true" aria-describedby="model-hint model-error"{% else %} aria-describedby="model-hint"{% endif %}><option value="">{{ shell.tr.t("agents-model-placeholder") }}</option>
+  {%- for g in models %}<optgroup label="{{ g.label }}">{% for m in g.choices %}<option value="{{ m.id }}"{% if m.selected %} selected{% endif %}>{{ m.label }}</option>{% endfor %}</optgroup>{% endfor -%}
+  </select></div>
+</div>
+<div class="row{% if instructions_error.is_some() %} field--error{% endif %}">
+  <div><label class="row-label" for="instructions">{{ shell.tr.t("agents-field-instructions") }} <span class="opt">({{ shell.tr.t("common-optional") }})</span></label><p class="row-hint" id="instructions-hint">{{ instructions_hint }}</p></div>
+  <div class="row-control">
+  {%- if let Some(m) = instructions_error %}<p class="field-error" id="instructions-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+  <textarea class="textarea" id="instructions" name="instructions" rows="6"{% if instructions_error.is_some() %} aria-invalid="true" aria-describedby="instructions-hint instructions-error"{% else %} aria-describedby="instructions-hint"{% endif %}>{{ v.instructions }}</textarea></div>
+</div>
+<div class="savebar"><a class="btn" href="{{ ws_url }}/agents">{{ shell.tr.t("common-cancel") }}</a><button class="btn btn--primary" type="submit">{{ shell.tr.t("agents-create-submit") }}</button></div>
+</form>
+<div class="later create" id="after-create">
+  <strong>{{ shell.tr.t("agents-new-later-title") }}</strong>
+  <ul>
+    <li>{{ shell.tr.t("agents-new-later-effort") }}</li>
+    <li>{{ shell.tr.t("agents-new-later-tools") }}</li>
+    <li>{{ shell.tr.t("agents-new-later-advanced") }}</li>
+  </ul>
+</div>
+{% endblock %}

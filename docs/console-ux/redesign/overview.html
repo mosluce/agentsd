@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>總覽 · oh my agent</title>
+<link rel="stylesheet" href="redesign.css">
+</head>
+<body>
+<div class="mock-bar"><span>Redesign mockup：Console 總覽（設定完成、有待核准提案）</span><a href="index.html">回到 mockup 索引</a></div>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<div class="app">
+  <nav class="side" aria-label="工作區導覽">
+    <a class="wordmark" href="#"><span class="oh">oh</span>&nbsp;my agent</a>
+    <details class="menu ws">
+      <summary aria-label="目前的工作區：SUPER 8 Studio，切換工作區"><span><span class="ws-name">SUPER 8 Studio</span><span class="ws-role">Owner</span></span></summary>
+    </details>
+    <ul class="nav">
+      <li><a href="overview.html" aria-current="page">總覽</a></li>
+      <li><a href="agents.html">Agent<span class="count" aria-label="2 個待核准提案">2</span></a></li>
+      <li><a href="#">Discord bot</a></li>
+      <li><a href="#">伺服器與 role</a></li>
+      <li><a href="#">用量</a></li>
+    </ul>
+    <div class="nav-sep" role="presentation"></div>
+    <ul class="nav">
+      <li><a href="#">成員</a></li>
+      <li><a href="#">設定</a></li>
+    </ul>
+    <div class="side-foot">
+      <div class="me"><span class="avatar" aria-hidden="true">MO</span><span>demo</span></div>
+      <div class="row"><a class="btn btn--sm btn--quiet" href="#">繁體中文</a><a class="btn btn--sm btn--quiet" href="#">登出</a></div>
+    </div>
+  </nav>
+
+  <main id="main" class="main" tabindex="-1"><div class="main-inner">
+    <div class="page-head">
+      <div><h1>總覽</h1><p>11 月 4 日，一切運作正常。</p></div>
+      <a class="btn btn--primary" href="#">建立 Agent</a>
+    </div>
+
+    <div class="panel strip">
+      <a href="#">
+        <span class="k">Discord bot <span class="status status--ok">已連線</span></span>
+        <span class="v">Studio Helper</span>
+        <span class="sub">在 2 個伺服器回應</span>
+      </a>
+      <a href="agents.html">
+        <span class="k">Agent</span>
+        <span class="v num">5 <small>個啟用</small></span>
+        <span class="sub">1 個停用，1 個模型不可用</span>
+      </a>
+      <a href="#">
+        <span class="k">本月額度 <span class="num">38%</span></span>
+        <span class="v num">$19.00 <small>／ $50.00</small></span>
+        <div class="meter" role="img" aria-label="已使用 38%"><i style="width:38%"></i></div>
+      </a>
+    </div>
+
+    <section class="panel todo" aria-labelledby="todo-h">
+      <div class="panel-head"><h2 id="todo-h">待你核准的排程提案</h2><span class="muted">24 小時內未處理就會過期</span></div>
+      <div class="panel-body">
+        <ul class="todo-list">
+          <li>
+            <div class="what"><strong>週會助理想新增排程：每週一 09:00 貼出待辦清單</strong><span>Mina 在 #產品週會 提出，明天 10:02 過期</span></div>
+            <div class="btn-row" style="display:flex;gap:.5rem"><a class="btn btn--sm" href="#">查看內容</a><a class="btn btn--sm btn--primary" href="#">核准</a></div>
+          </li>
+          <li>
+            <div class="what"><strong>帳務小幫手想修改排程：月報改在每月 1 日 08:00</strong><span>Ken 在 #財務 提出，今天 21:40 過期</span></div>
+            <div class="btn-row" style="display:flex;gap:.5rem"><a class="btn btn--sm" href="#">查看內容</a><a class="btn btn--sm btn--primary" href="#">核准</a></div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="cols">
+      <section class="panel" aria-labelledby="recent-h">
+        <div class="panel-head"><h2 id="recent-h">最近修改的 Agent</h2><a href="agents.html">查看全部</a></div>
+        <div class="panel-body">
+          <ul class="rows">
+            <li><div><a class="name" href="#">週會助理</a><div class="meta"><span class="mono">claude-sonnet-5</span>，綁定 #產品週會</div></div><span class="status status--ok">啟用中</span></li>
+            <li><div><a class="name" href="#">帳務小幫手</a><div class="meta"><span class="mono">gpt-5.1</span>，workspace Key</div></div><span class="status status--bad">模型不可用</span></li>
+            <li><div><a class="name" href="#">設計稿審閱</a><div class="meta"><span class="mono">claude-opus-5</span>，可連網際網路</div></div><span class="status status--ok">啟用中</span></li>
+            <li><div><a class="name" href="#">舊版客服</a><div class="meta">10 月 12 日停用</div></div><span class="status status--idle">已停用</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="next-h">
+        <div class="panel-head"><h2 id="next-h">接下來的排程</h2></div>
+        <div class="panel-body">
+          <ul class="rows">
+            <li><div><span class="name">明天 08:30</span><div class="meta">晨報摘要 → #general</div></div></li>
+            <li><div><span class="name">週五 18:00</span><div class="meta">本週 PR 整理 → #engineering</div></div></li>
+            <li><div><span class="name">11 月 10 日 09:00</span><div class="meta">週會待辦 → #產品週會</div></div></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </div></main>
+</div>
+</body>
+</html>

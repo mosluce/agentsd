@@ -1,0 +1,18 @@
+/target
+**/*.rs.bk
+.env
+.env.*
+!.env.example
+/data/
+*.db
+*.db-shm
+*.db-wal
+.DS_Store
+
+# agent worktrees
+/.claude/worktrees/
+
+# local operator config
+/agents.toml
+agents.toml.bak*
+/.claude/settings.local.json

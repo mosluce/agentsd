@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="{{ shell.tr.code() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="{{ shell.tr.t(hero_lead) }}">
+<title>{{ shell.tr.t("landing-title") }}</title>
+<link rel="stylesheet" href="/console/static/console.css?v={{ shell.assets }}">
+</head>
+<body class="landing">
+<a class="skip-link" href="#main">{{ shell.tr.t("common-skip-link") }}</a>
+<header class="lp-header">
+  <a class="wordmark" href="/"><span class="oh">{{ shell.wordmark_head() }}</span>&nbsp;{{ shell.wordmark_tail() }}</a>
+  <span class="spacer"></span>
+  <details class="menu">
+    <summary aria-label="{{ shell.tr.t("common-lang-label") }}: {{ shell.lang_name() }}"><span class="label">{{ shell.lang_name() }}</span></summary>
+    <div class="menu-panel">
+      <form method="post" action="/console/lang">
+        <input type="hidden" name="csrf" value="{{ shell.csrf }}">
+        <input type="hidden" name="next" value="/">
+        <ul>
+          {%- for l in shell.langs %}
+          <li><button type="submit" name="lang" value="{{ l.code }}" lang="{{ l.code }}"{% if l.current %} aria-current="true"{% endif %}>{{ l.name }}</button></li>
+          {%- endfor %}
+        </ul>
+      </form>
+    </div>
+  </details>
+  <a class="btn btn--sm" href="/console">{% if signed_in %}{{ shell.tr.t("landing-header-console") }}{% else %}{{ shell.tr.t("landing-sign-in") }}{% endif %}</a>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="lp-wrap">
+      <div>
+        <h1 id="hero-h"><span class="visually-hidden">{{ shell.tr.t("landing-hero-title") }}</span><span aria-hidden="true">
+          {%- for p in hero_phrases %}<span class="phrase">{{ p.text }}</span>{% if p.space %} {% endif %}{% endfor -%}
+        </span></h1>
+        <p class="hero-lead">{{ shell.tr.t(hero_lead) }}</p>
+        <div class="hero-cta">
+          <a class="btn btn--primary" href="/console">{% if signed_in %}{{ shell.tr.t("landing-open-console") }}{% else %}{{ shell.tr.t("landing-cta-invite") }}{% endif %}</a>
+          <p class="hero-note">{{ shell.tr.t(signin_note) }}</p>
+        </div>
+      </div>
+
+      {%- let google = demo == DemoVariant::Google %}
+      <div class="demos">
+        {%- if demos.len() > 1 %}
+        <fieldset class="demo-tabs">
+          <legend class="visually-hidden">{{ shell.tr.t("landing-demo-tabs-label") }}</legend>
+          {%- for d in demos %}
+          {%- match d %}
+          {%- when DemoChannel::Line %}
+          <input class="visually-hidden" type="radio" name="demo" id="demo-line" value="line"{% if loop.first %} checked{% endif %}><label for="demo-line">{{ shell.tr.t("landing-demo-tab-line") }}</label>
+          {%- when DemoChannel::Discord %}
+          <input class="visually-hidden" type="radio" name="demo" id="demo-discord" value="discord"{% if loop.first %} checked{% endif %}><label for="demo-discord">{{ shell.tr.t("landing-demo-tab-discord") }}</label>
+          {%- endmatch %}
+          {%- endfor %}
+        </fieldset>
+        {%- endif %}
+
+        {%- for d in demos %}
+        {%- match d %}
+        {%- when DemoChannel::Line %}
+        <figure class="thread chat-line demo--line" aria-label="{{ shell.tr.t("landing-demo-line-label") }}">
+          <div class="thread-top"><span class="group-mark" aria-hidden="true"></span>{{ shell.tr.t("landing-demo-line-group") }} <span class="forked">{{ shell.tr.t("landing-demo-line-members") }}</span></div>
+          <div class="thread-body">
+            {%- if !google %}
+            <div class="lmsg lmsg--me play">
+              <div><span class="lwho">{{ shell.tr.t("landing-demo-line-user") }}<small>{{ shell.tr.t("landing-demo-line-time") }}</small></span>
+                <div class="photos" role="img" aria-label="{{ shell.tr.t("landing-demo-line-photos") }}"><span class="photo"></span><span class="photo"></span><span class="photo"></span></div></div>
+            </div>
+            {%- endif %}
+            <div class="lmsg lmsg--me play">
+              <div>
+                {%- if google %}<span class="lwho">{{ shell.tr.t("landing-demo-line-user") }}<small>{{ shell.tr.t("landing-demo-line-time") }}</small></span>{% endif %}
+                <p class="bubble"><span class="mention">@{{ shell.product }}</span> {% if google %}{{ shell.tr.t("landing-demo-line-google-ask") }}{% else %}{{ shell.tr.t("landing-demo-line-ask") }}{% endif %}</p></div>
+            </div>
+            <div class="lmsg play">
+              <span class="av av--bot" aria-hidden="true">{{ shell.wordmark_head() }}</span>
+              <div><span class="lwho">{{ shell.product }}<small>{{ shell.tr.t("landing-demo-line-bot-time") }}</small></span>
+                <div class="bubble">
+                  <p>{% if google %}{{ shell.tr.t("landing-demo-line-google-reply") }}{% else %}{{ shell.tr.t("landing-demo-line-reply") }}{% endif %}</p>
+                  <ul>
+                    {%- for item in line_items %}
+                    <li>{{ shell.tr.t(item) }}</li>
+                    {%- endfor %}
+                  </ul>
+                  {%- if google %}
+                  <p class="booked"><span class="cal" aria-hidden="true"></span>{{ shell.tr.t("landing-demo-line-google-booked") }}</p>
+                  {%- endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="thread-foot play"><span class="at" aria-hidden="true">@</span><span>{{ shell.tr.t("landing-demo-line-foot") }}</span></div>
+        </figure>
+        {%- when DemoChannel::Discord %}
+        <figure class="thread demo--discord" aria-label="{{ shell.tr.t("landing-demo-label") }}">
+          <div class="thread-top"><span class="hash" aria-hidden="true">#</span>{{ shell.tr.t("landing-demo-channel") }} <span class="forked">{{ shell.tr.t("landing-demo-thread") }}</span></div>
+          <div class="thread-body">
+            <div class="msg play">
+              <span class="av" aria-hidden="true">MW</span>
+              <div><span class="who">{{ shell.tr.t("landing-demo-user") }}<small>{{ shell.tr.t("landing-demo-user-time") }}</small></span>
+                <p><span class="mention">@{{ shell.product }}</span> {% if google %}{{ shell.tr.t("landing-demo-google-ask") }}{% else %}{{ shell.tr.t("landing-demo-ask") }}{% endif %}</p></div>
+            </div>
+            <div class="msg play">
+              <span class="av av--bot" aria-hidden="true">{{ shell.wordmark_head() }}</span>
+              <div><span class="who">{{ shell.tr.t("landing-demo-agent") }}<small>{{ shell.tr.t("landing-demo-agent-tag") }}</small></span>
+                <div class="progress">
+                  <span class="check" aria-hidden="true"></span>
+                  <div>
+                    <span class="progress-sum">{% if google %}{{ shell.tr.t("landing-demo-google-progress") }}{% else %}{{ shell.tr.t("landing-demo-progress") }}{% endif %}</span>
+                    <span class="progress-steps">{% if google %}{{ shell.tr.t("landing-demo-google-progress-steps") }}{% else %}{{ shell.tr.t("landing-demo-progress-steps") }}{% endif %}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {%- if !google %}
+            <div class="msg play">
+              <span class="av av--bot" aria-hidden="true">{{ shell.wordmark_head() }}</span>
+              <div><span class="who">{{ shell.tr.t("landing-demo-agent") }}<small>{{ shell.tr.t("landing-demo-agent-tag") }}</small></span>
+                <div class="run">
+                  <div class="run-head"><span>{{ shell.tr.t("landing-demo-run") }}</span><span class="net">{{ shell.tr.t("landing-demo-net") }}</span></div>
+                  <pre lang="en">{{ demo_command }}</pre>
+                </div>
+              </div>
+            </div>
+            {%- endif %}
+            <div class="msg play">
+              <span class="av av--bot" aria-hidden="true">{{ shell.wordmark_head() }}</span>
+              <div><span class="who">{{ shell.tr.t("landing-demo-agent") }}<small>{{ shell.tr.t("landing-demo-agent-tag") }}</small></span>
+                <p>{{ shell.tr.t("landing-demo-reply") }}</p>
+                <ul>
+                  {%- for item in demo_items %}
+                  <li>{{ shell.tr.t(item) }}</li>
+                  {%- endfor %}
+                </ul>
+                {%- if google %}
+                <p class="booked"><span class="cal" aria-hidden="true"></span>{{ shell.tr.t("landing-demo-google-booked") }}</p>
+                {%- endif %}
+              </div>
+            </div>
+          </div>
+          <div class="thread-foot play"><span class="clock" aria-hidden="true"></span><span>{{ shell.tr.t("landing-demo-schedule") }}</span></div>
+        </figure>
+        {%- endmatch %}
+        {%- endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-block" aria-labelledby="features-h">
+    <div class="lp-wrap split">
+      <h2 id="features-h">{{ shell.tr.t("landing-features-title") }}</h2>
+      <ul class="features">
+        {%- for f in features %}
+        <li class="feature">
+          <h3>{{ shell.tr.t(f.title) }}</h3>
+          <p>{{ shell.tr.t(f.body) }}</p>
+          <div class="specimen">
+          {%- match f.specimen %}
+          {%- when Specimen::Code { label, code } %}
+            <span class="k">{{ shell.tr.t(label) }}</span><code>{{ code }}</code>
+          {%- when Specimen::Status { label, value } %}
+            <span class="k">{{ shell.tr.t(label) }}</span><span class="status status--ok">{{ shell.tr.t(value) }}</span>
+          {%- when Specimen::Mention { label } %}
+            <span class="k">{{ shell.tr.t(label) }}</span><span class="mention">@{{ shell.product }}</span>
+          {%- endmatch %}
+          </div>
+        </li>
+        {%- endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <section class="lp-block" aria-labelledby="steps-h">
+    <div class="lp-wrap">
+      <h2 id="steps-h">{{ shell.tr.t("landing-steps-title") }}</h2>
+      <ol class="steps">
+        {%- for s in steps %}
+        <li><h3>{{ shell.tr.t(s.title) }}</h3><p>{{ shell.tr.t(s.body) }}</p></li>
+        {%- endfor %}
+      </ol>
+    </div>
+  </section>
+
+  <section class="lp-block secure" aria-labelledby="secure-h">
+    <div class="lp-wrap split">
+      <div class="split-head">
+        <h2 id="secure-h">{{ shell.tr.t("landing-security-title") }}</h2>
+        <p class="lead">{{ shell.tr.t("landing-security-lead") }}</p>
+      </div>
+      <ul class="guarantees">
+        {%- for g in security %}
+        <li><strong>{{ shell.tr.t(g.title) }}</strong>{{ shell.tr.t(g.body) }}</li>
+        {%- endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="final-h">
+    <div class="lp-wrap">
+      <div>
+        <h2 id="final-h">{{ shell.tr.t("landing-final-title") }}</h2>
+        <p>{{ shell.tr.t("landing-final-body") }}</p>
+      </div>
+      <div class="final-cta">
+        <a class="btn btn--primary" href="/console">{% if signed_in %}{{ shell.tr.t("landing-open-console") }}{% else %}{{ shell.tr.t("landing-cta-invite") }}{% endif %}</a>
+        <p class="hero-note">{{ shell.tr.t(signin_note) }}</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="lp-footer"><div class="lp-wrap"><span>{{ shell.product }}</span><span>{{ shell.tr.t1("common-footer-version", "version", shell.version) }}</span></div></footer>
+</body>
+</html>

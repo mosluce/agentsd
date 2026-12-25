@@ -1,0 +1,17 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t1("settings-key-remove-title", "provider", name.as_str()) }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shell.tr.t1("settings-key-remove-title", "provider", name.as_str()) }}</h1></div></div>
+<section class="card narrow">
+<p class="muted">{{ shell.tr.t1("settings-key-remove-hint", "hint", hint.as_str()) }}</p>
+<ul class="consequences"><li>{{ shell.tr.t("settings-key-remove-consequence-1") }}</li><li>{{ shell.tr.t("settings-key-remove-consequence-2") }}</li></ul>
+{%- if !affected.is_empty() %}
+<div class="alerts"><div class="alert alert--warning" role="status"><span class="alert-icon" aria-hidden="true">!</span>
+<div class="alert-body"><p class="alert-title">{{ shell.tr.t("settings-key-remove-affected-title") }}</p><p>{{ shell.tr.t("settings-key-remove-affected-body") }}</p>
+<ul>{% for a in affected %}<li>{{ a.0 }} <span class="mono small">{{ a.1 }}</span></li>{% endfor %}</ul></div></div></div>
+{%- endif %}
+<form method="post" action="{{ ws_url }}/settings/model-keys/{{ slug }}/remove" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+  <div class="btn-row"><button class="btn btn--danger" type="submit">{{ shell.tr.t("settings-key-remove-submit") }}</button><a class="btn btn--ghost" href="{{ ws_url }}/settings#model-keys">{{ shell.tr.t("common-cancel") }}</a></div>
+</form>
+</section>
+{% endblock %}

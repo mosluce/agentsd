@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>設計稿審閱：進階 · oh my agent</title>
+<link rel="stylesheet" href="redesign.css">
+<link rel="stylesheet" href="agent.css">
+</head>
+<body>
+<div class="mock-bar"><span>Mockup：Agent 頁，「進階」分頁</span><a href="index.html">回到 mockup 索引</a></div>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<div class="app">
+  <nav class="side" aria-label="工作區導覽">
+    <a class="wordmark" href="#"><span class="oh">oh</span>&nbsp;my agent</a>
+    <details class="menu ws"><summary aria-label="目前的工作區：SUPER 8 Studio，切換工作區"><span><span class="ws-name">SUPER 8 Studio</span><span class="ws-role">擁有者</span></span></summary></details>
+    <ul class="nav">
+      <li><a href="overview.html">總覽</a></li>
+      <li><a href="agents.html" aria-current="page">Agent<span class="count" aria-label="2 個待核准提案">2</span></a></li>
+      <li><a href="#">Discord bot</a></li>
+      <li><a href="#">伺服器與 role</a></li>
+      <li><a href="#">用量</a></li>
+    </ul>
+    <div class="nav-sep" role="presentation"></div>
+    <ul class="nav"><li><a href="#">成員</a></li><li><a href="#">設定</a></li></ul>
+    <div class="side-foot"><div class="me"><span class="avatar" aria-hidden="true">MO</span><span>demo</span></div></div>
+  </nav>
+
+  <main id="main" class="main" tabindex="-1"><div class="main-inner">
+    <p class="crumb"><a href="agents.html">Agent</a> / 設計稿審閱</p>
+    <div class="agent-head">
+      <div>
+        <h1>設計稿審閱 <span class="status status--ok">啟用中</span></h1>
+        <div class="agent-meta"><span class="mono">claude-opus-5-5</span><span>推理強度：高</span><span>本月 $6.83</span></div>
+      </div>
+      <div class="bind"><code>/agent bind agent:design-review</code><button class="btn btn--sm" type="button">複製</button></div>
+    </div>
+
+    <nav class="tabs" aria-label="Agent 分頁">
+      <a href="agent-settings.html">設定</a>
+      <a href="agent-tools.html">工具與權限</a>
+      <a href="agent-schedules.html">排程<span class="count" aria-label="1 個待核准提案">1</span></a>
+      <a href="agent-advanced.html" aria-current="page">進階</a>
+    </nav>
+
+    <form class="rows-form" action="#" method="post">
+      <div class="row">
+        <div><span class="row-label">資源上限 <span class="opt">選填</span></span><p class="row-hint">Agent 的 sandbox 每次執行可以用多少資源。留空使用平台預設值。</p></div>
+        <div class="row-control">
+          <div class="res-grid">
+            <label>CPU 數<input class="input" inputmode="decimal" placeholder="1.0"><small>上限 2.0</small></label>
+            <label>記憶體（MB）<input class="input" inputmode="numeric" placeholder="2048"><small>上限 4096</small></label>
+            <label>程序數上限<input class="input" inputmode="numeric" placeholder="512"><small>上限 1024</small></label>
+          </div>
+        </div>
+      </div>
+      <div class="savebar"><span class="muted">只會儲存這個分頁的欄位。</span><button class="btn btn--primary" type="submit">儲存資源上限</button></div>
+    </form>
+
+    <section class="danger" aria-labelledby="danger-h">
+      <h2 id="danger-h">危險區</h2>
+      <div class="danger-item"><div><strong>停用 Agent</strong><p>停止回覆與執行排程，所有資料都會保留，隨時可以重新啟用。</p></div><button class="btn" type="button">停用</button></div>
+      <div class="danger-item"><div><strong>刪除 Agent</strong><p>永久移除這個 Agent、它的排程、對話與檔案，無法復原。</p></div><a class="btn btn--danger" href="#">刪除 Agent</a></div>
+    </section>
+  </div></main>
+</div>
+</body>
+</html>

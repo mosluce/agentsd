@@ -1,0 +1,76 @@
+{% extends "console/base.html" %}
+{% block title %}{{ head.name }}{% endblock %}
+{% block content %}
+{%- include "console/agent_head.html" %}
+<div class="tab-stack">
+<section class="panel" id="skills" aria-labelledby="skill-list-h">
+<div class="panel-head"><h2 id="skill-list-h">{{ shell.tr.t("skills-title") }}</h2><span class="muted">{{ summary }}</span></div>
+<div class="panel-body"><p class="muted small">{{ shell.tr.t("skills-intro") }}</p></div>
+<div class="panel-body">
+{%- if skills.is_empty() %}
+<p>{{ shell.tr.t("skills-none") }}</p>
+{%- else %}
+<div class="stack">
+{%- for sk in skills %}
+<article class="card" id="skill-{{ sk.id }}" aria-labelledby="skill-{{ sk.id }}-h">
+<div class="card-title"><h3 id="skill-{{ sk.id }}-h">{{ sk.name }}</h3><span class="muted small">{{ sk.updated }}</span></div>
+<p>{{ sk.description }}</p>
+<details class="disclosure"><summary>{{ shell.tr.t("skills-show-body") }}</summary><div class="disclosure-body"><pre class="prewrap skill-body">{{ sk.body }}</pre></div></details>
+{%- let f = sk.form %}
+<details class="disclosure" id="{{ f.prefix }}-form"{% if f.open %} open{% endif %}><summary>{{ shell.tr.t("skills-edit") }}</summary><div class="disclosure-body">
+<form method="post" action="{{ f.action }}" novalidate class="form"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+{%- include "console/skill_fields.html" %}
+<div class="btn-row"><button class="btn btn--primary" type="submit">{{ shell.tr.t("skills-edit-submit") }}</button></div>
+</form></div></details>
+<div class="btn-row"><a class="btn btn--small" href="{{ sk.history_href }}">{{ shell.tr.t("skills-history") }}<span class="visually-hidden"> {{ sk.name }}</span></a><a class="btn btn--small btn--danger" href="{{ ws_url }}/agents/{{ slug }}/skills/{{ sk.id }}/delete">{{ shell.tr.t("skills-delete") }}<span class="visually-hidden"> {{ sk.name }}</span></a></div>
+</article>
+{%- endfor %}
+</div>
+{%- endif %}
+{%- if let Some(f) = new_form %}
+<details class="disclosure" id="skill-new" style="margin-top:var(--space-4)"{% if f.open %} open{% endif %}><summary>{{ shell.tr.t("skills-new-title") }}</summary><div class="disclosure-body">
+<form method="post" action="{{ f.action }}" novalidate class="form"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+{%- include "console/skill_fields.html" %}
+<div class="btn-row"><button class="btn btn--primary" type="submit">{{ shell.tr.t("skills-new-submit") }}</button></div>
+</form></div></details>
+{%- endif %}
+</div>
+</section>
+<section class="panel" id="skill-changes" aria-labelledby="skill-changes-h">
+<div class="panel-head"><h2 id="skill-changes-h">{{ shell.tr.t("skills-changes-title") }}</h2></div>
+<div class="panel-body"><p class="muted small">{{ shell.tr.t("skills-changes-intro") }}</p>
+<form method="get" action="{{ ws_url }}/agents/{{ slug }}/skills#skill-changes" class="btn-row" id="skill-changes-filter">
+<label for="skill-filter-actor">{{ shell.tr.t("skills-filter-actor") }}</label>
+<select class="select" id="skill-filter-actor" name="actor" style="width:auto">{% for c in feed.actors %}<option value="{{ c.value }}"{% if c.selected %} selected{% endif %}>{{ c.label }}</option>{% endfor %}</select>
+<label for="skill-filter-via">{{ shell.tr.t("skills-filter-via") }}</label>
+<select class="select" id="skill-filter-via" name="via" style="width:auto">{% for c in feed.vias %}<option value="{{ c.value }}"{% if c.selected %} selected{% endif %}>{{ c.label }}</option>{% endfor %}</select>
+<button class="btn btn--small" type="submit">{{ shell.tr.t("skills-filter-submit") }}</button>
+{%- if feed.filtered %}<a class="btn btn--small btn--ghost" href="{{ feed.clear_href }}">{{ shell.tr.t("skills-filter-clear") }}</a>{% endif %}
+</form>
+</div>
+<div class="panel-body">
+{%- if feed.rows.is_empty() %}
+<p class="muted" id="skill-changes-none">{{ shell.tr.t("skills-changes-none") }}</p>
+{%- else %}
+<div class="table-wrap"><table class="table table--stack" id="skill-changes-list">
+<thead><tr><th scope="col">{{ shell.tr.t("skills-col-time") }}</th><th scope="col">{{ shell.tr.t("skills-col-skill") }}</th><th scope="col">{{ shell.tr.t("skills-col-actor") }}</th><th scope="col">{{ shell.tr.t("skills-col-source") }}</th></tr></thead>
+<tbody>
+{%- for r in feed.rows %}
+<tr id="revision-{{ r.id }}"><th scope="row" class="date">{{ r.at }}</th>
+<td data-label="{{ shell.tr.t("skills-col-skill") }}"><span class="badge badge--{{ r.tone }}">{{ r.action }}</span> <a href="{{ r.history_href }}">{{ r.skill_name }}</a>{% if let Some(f) = r.restored_from %}<span class="sub">{{ f }}</span>{% endif %}</td>
+<td data-label="{{ shell.tr.t("skills-col-actor") }}">{{ r.actor }}</td>
+<td data-label="{{ shell.tr.t("skills-col-source") }}">{{ r.via }}{% if let Some(o) = r.origin %}<span class="sub">{{ o }}</span>{% endif %}{% if let Some(e) = r.excerpt %}<span class="sub clamp">“{{ e }}”</span>{% endif %}</td></tr>
+{%- endfor %}
+</tbody></table></div>
+{%- endif %}
+{%- if feed.newer_href.is_some() || feed.older_href.is_some() %}
+<nav class="btn-row" aria-label="{{ shell.tr.t("skills-changes-pages") }}" style="margin-top:var(--space-3)">
+{%- if let Some(h) = feed.newer_href %}<a class="btn btn--small" rel="prev" href="{{ h }}">{{ shell.tr.t("skills-changes-newer") }}</a>{% endif %}
+{%- if let Some(h) = feed.older_href %}<a class="btn btn--small" rel="next" href="{{ h }}">{{ shell.tr.t("skills-changes-older") }}</a>{% endif %}
+</nav>
+{%- endif %}
+<p class="muted small" style="margin-top:var(--space-3)">{{ shell.tr.t("common-utc-note") }}</p>
+</div>
+</section>
+</div>
+{% endblock %}

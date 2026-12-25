@@ -1,0 +1,28 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t1("agents-delete-title", "name", name) }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shell.tr.t1("agents-delete-title", "name", name) }}</h1></div></div>
+<section class="card narrow">
+{%- include "console/errors.html" %}
+<p>{{ shell.tr.t("agents-delete-intro") }}</p>
+<ul class="consequences">
+  <li>{{ shell.tr.n("agents-delete-consequence-bindings", "count", bindings) }}</li>
+  <li>{{ shell.tr.n("agents-delete-consequence-schedules", "count", schedules) }}</li>
+  <li>{{ shell.tr.t("agents-delete-consequence-history") }}</li>
+  <li>{{ shell.tr.t("agents-delete-consequence-drive") }}</li>
+  <li>{{ shell.tr.t("agents-delete-consequence-files") }}</li>
+</ul>
+<p class="muted">{{ shell.tr.t("agents-delete-running") }} {{ shell.tr.t("agents-delete-keeps-usage") }}</p>
+{%- let confirm_error = errors.get("confirm") %}
+<form method="post" action="{{ ws_url }}/agents/{{ slug }}/delete" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+  <div class="field{% if confirm_error.is_some() %} field--error{% endif %}">
+    <label for="confirm">{{ shell.tr.t1("agents-delete-confirm-label", "slug", slug) }}</label>
+    {%- if let Some(m) = confirm_error %}
+    <p class="field-error" id="confirm-error">{{ shell.tr.msg(m) }}</p>
+    {%- endif %}
+    <input class="input input--mono input--short" id="confirm" name="confirm" autocomplete="off" spellcheck="false" value="{{ confirm }}"{% if confirm_error.is_some() %} aria-invalid="true" aria-describedby="confirm-error"{% endif %}>
+  </div>
+  <div class="btn-row"><button class="btn btn--danger" type="submit">{{ shell.tr.t1("agents-delete-submit", "slug", slug) }}</button><a class="btn btn--ghost" href="{{ ws_url }}/agents/{{ slug }}">{{ shell.tr.t("common-cancel") }}</a></div>
+</form>
+</section>
+{% endblock %}

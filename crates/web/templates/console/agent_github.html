@@ -1,0 +1,51 @@
+{% extends "console/base.html" %}
+{% block title %}{{ head.name }}{% endblock %}
+{% block content %}
+{%- include "console/agent_head.html" %}
+{%- if let Some(r) = result %}
+<div class="alerts" id="github-result"><div class="alert alert--{{ r.tone }}" role="status"><span class="alert-icon" aria-hidden="true">{{ r.icon }}</span>
+<div class="alert-body"><p>{{ r.text }}</p></div></div></div>
+{%- endif %}
+<p class="muted">{{ shell.tr.t("agents-github-intro") }}</p>
+<section class="panel" id="github" aria-labelledby="github-h" style="margin-bottom:var(--space-5)">
+<div class="panel-head"><h2 id="github-h">{{ shell.tr.t("agents-github-title") }}</h2>
+{%- if connected %}<span class="status status--ok">{{ shell.tr.t("agents-github-status-connected") }}</span>{% else %}<span class="status status--idle">{{ shell.tr.t("agents-github-status-not-connected") }}</span>{% endif %}</div>
+<div class="panel-body">
+{%- if let Some(o) = owner_line %}
+<p id="github-owner">{{ o }}</p>
+{%- endif %}
+{%- if !connected %}
+<p>{{ shell.tr.t("agents-github-connect-hint") }}</p>
+<form method="post" action="{{ action }}/connect" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--primary" type="submit">{{ shell.tr.t("agents-github-connect") }}</button></form>
+{%- endif %}
+<p class="muted small">{{ shell.tr.t("agents-github-scope-hint") }}</p>
+</div>
+<div class="panel-body"><h3 id="github-repos-h">{{ shell.tr.t("agents-github-repos-title") }}</h3>
+{%- if repos.is_empty() %}
+<p class="muted" id="github-repos-empty">{{ shell.tr.t("agents-github-repos-empty") }}</p>
+{%- else %}
+<p class="muted small">{{ shell.tr.t("agents-github-pages-hint") }}</p>
+<p class="muted small">{{ shell.tr.t("agents-github-remove-hint") }}</p>
+{%- endif %}
+</div>
+{%- if !repos.is_empty() %}
+<div class="table-wrap"><table class="table table--stack" aria-labelledby="github-repos-h" id="github-repos">
+<thead><tr><th scope="col">{{ shell.tr.t("agents-github-col-name") }}</th><th scope="col">{{ shell.tr.t("agents-github-col-visibility") }}</th><th scope="col">{{ shell.tr.t("agents-github-col-pages") }}</th><th scope="col">{{ shell.tr.t("agents-github-col-created") }}</th><th scope="col"><span class="visually-hidden">{{ shell.tr.t("agents-col-actions") }}</span></th></tr></thead>
+<tbody>
+{%- for repo in repos %}
+<tr id="github-repo-{{ repo.repo_id }}">
+<th scope="row" class="col-wide"><a href="{{ repo.url }}" target="_blank" rel="noopener noreferrer">{{ repo.full_name }}<span class="visually-hidden"> {{ shell.tr.t("common-opens-new-tab") }}</span></a></th>
+<td data-label="{{ shell.tr.t("agents-github-col-visibility") }}">{{ repo.visibility }}</td>
+<td data-label="{{ shell.tr.t("agents-github-col-pages") }}">{% if let Some(p) = repo.pages_url %}<a href="{{ p }}" target="_blank" rel="noopener noreferrer">{{ p }}<span class="visually-hidden"> {{ shell.tr.t("common-opens-new-tab") }}</span></a>{% else %}<span class="muted">—</span>{% endif %}</td>
+<td data-label="{{ shell.tr.t("agents-github-col-created") }}"><span class="num">{{ repo.created }}</span></td>
+<td class="actions"><form method="post" action="{{ action }}/repos/{{ repo.repo_id }}/remove" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--danger btn--small" type="submit">{{ shell.tr.t("agents-github-remove") }}<span class="visually-hidden"> {{ repo.full_name }}</span></button></form></td>
+</tr>
+{%- endfor %}
+</tbody></table></div>
+{%- endif %}
+{%- if connected %}
+<div class="panel-body"><p class="muted small">{{ shell.tr.t("agents-github-disconnect-hint") }}</p>
+<form method="post" action="{{ action }}/disconnect" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--danger btn--small" type="submit">{{ shell.tr.t("agents-github-disconnect") }}</button></form></div>
+{%- endif %}
+</section>
+{% endblock %}

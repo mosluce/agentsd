@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Agent · oh my agent</title>
+<link rel="stylesheet" href="redesign.css">
+</head>
+<body>
+<div class="mock-bar"><span>Redesign mockup：Agent 列表</span><a href="index.html">回到 mockup 索引</a></div>
+<a class="skip-link" href="#main">跳到主要內容</a>
+<div class="app">
+  <nav class="side" aria-label="工作區導覽">
+    <a class="wordmark" href="#"><span class="oh">oh</span>&nbsp;my agent</a>
+    <details class="menu ws">
+      <summary aria-label="目前的工作區：SUPER 8 Studio，切換工作區"><span><span class="ws-name">SUPER 8 Studio</span><span class="ws-role">Owner</span></span></summary>
+    </details>
+    <ul class="nav">
+      <li><a href="overview.html">總覽</a></li>
+      <li><a href="agents.html" aria-current="page">Agent<span class="count" aria-label="2 個待核准提案">2</span></a></li>
+      <li><a href="#">Discord bot</a></li>
+      <li><a href="#">伺服器與 role</a></li>
+      <li><a href="#">用量</a></li>
+    </ul>
+    <div class="nav-sep" role="presentation"></div>
+    <ul class="nav">
+      <li><a href="#">成員</a></li>
+      <li><a href="#">設定</a></li>
+    </ul>
+    <div class="side-foot">
+      <div class="me"><span class="avatar" aria-hidden="true">MO</span><span>demo</span></div>
+      <div class="row"><a class="btn btn--sm btn--quiet" href="#">繁體中文</a><a class="btn btn--sm btn--quiet" href="#">登出</a></div>
+    </div>
+  </nav>
+
+  <main id="main" class="main" tabindex="-1"><div class="main-inner">
+    <div class="page-head">
+      <div><h1>Agent</h1><p>5 個啟用，1 個停用。本月合計 $19.00。</p></div>
+      <a class="btn btn--primary" href="#">建立 Agent</a>
+    </div>
+
+    <section class="panel" aria-label="Agent 列表">
+      <div class="toolbar">
+        <nav class="seg" aria-label="篩選">
+          <a href="#" aria-current="true">全部 6</a><a href="#">啟用 5</a><a href="#">需要處理 1</a><a href="#">已停用 1</a>
+        </nav>
+        <span class="hint">在 Discord 用 <code>/agent bind agent:&lt;ID&gt;</code> 綁定到 channel</span>
+      </div>
+      <div class="table-wrap">
+        <table class="table table--stack">
+          <thead><tr>
+            <th scope="col">Agent</th><th scope="col">模型</th><th scope="col">網路</th><th scope="col">狀態</th><th scope="col" class="r">本月</th><th scope="col"><span class="visually-hidden">操作</span></th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row"><a href="#">週會助理</a><span class="sub mono">weekly-notes</span></th>
+              <td data-label="模型"><span class="model">claude-sonnet-5</span><span class="sub">推理強度：中</span></td>
+              <td data-label="網路"><span class="net">關閉</span></td>
+              <td data-label="狀態"><span class="status status--ok">啟用中</span></td>
+              <td class="r num" data-label="本月">$6.82</td>
+              <td class="actions"><a class="btn btn--sm btn--quiet" href="#">停用<span class="visually-hidden"> 週會助理</span></a></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#">帳務小幫手</a><span class="sub mono">billing</span></th>
+              <td data-label="模型"><span class="model">gpt-5.1</span><span class="sub">workspace Key</span></td>
+              <td data-label="網路"><span class="net">關閉</span></td>
+              <td data-label="狀態"><span class="status status--bad">模型不可用</span><span class="sub"><a href="#">更新 OpenAI Key</a></span></td>
+              <td class="r num" data-label="本月">$2.10</td>
+              <td class="actions"><a class="btn btn--sm btn--quiet" href="#">停用<span class="visually-hidden"> 帳務小幫手</span></a></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#">設計稿審閱</a><span class="sub mono">design-review</span></th>
+              <td data-label="模型"><span class="model">claude-opus-5</span><span class="sub">推理強度：高</span></td>
+              <td data-label="網路"><span class="net net--open">網際網路</span></td>
+              <td data-label="狀態"><span class="status status--ok">啟用中</span></td>
+              <td class="r num" data-label="本月">$7.45</td>
+              <td class="actions"><a class="btn btn--sm btn--quiet" href="#">停用<span class="visually-hidden"> 設計稿審閱</span></a></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#">晨報摘要</a><span class="sub mono">morning</span></th>
+              <td data-label="模型"><span class="model">claude-haiku-5</span><span class="sub">推理強度：低</span></td>
+              <td data-label="網路"><span class="net net--open">網際網路</span></td>
+              <td data-label="狀態"><span class="status status--ok">啟用中</span></td>
+              <td class="r num" data-label="本月">$1.33</td>
+              <td class="actions"><a class="btn btn--sm btn--quiet" href="#">停用<span class="visually-hidden"> 晨報摘要</span></a></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="#">PR 整理</a><span class="sub mono">pr-digest</span></th>
+              <td data-label="模型"><span class="model">claude-sonnet-5</span><span class="sub">推理強度：中</span></td>
+              <td data-label="網路"><span class="net">關閉</span></td>
+              <td data-label="狀態"><span class="status status--ok">啟用中</span></td>
+              <td class="r num" data-label="本月">$1.30</td>
+              <td class="actions"><a class="btn btn--sm btn--quiet" href="#">停用<span class="visually-hidden"> PR 整理</span></a></td>
+            </tr>
+            <tr class="is-off">
+              <th scope="row"><a href="#">舊版客服</a><span class="sub mono">support-v1</span></th>
+              <td data-label="模型"><span class="model">claude-sonnet-4-5</span><span class="sub">推理強度：中</span></td>
+              <td data-label="網路"><span class="net">關閉</span></td>
+              <td data-label="狀態"><span class="status status--idle">已停用</span></td>
+              <td class="r num" data-label="本月">$0.00</td>
+              <td class="actions"><a class="btn btn--sm" href="#">啟用<span class="visually-hidden"> 舊版客服</span></a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div></main>
+</div>
+</body>
+</html>

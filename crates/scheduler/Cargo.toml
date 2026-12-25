@@ -1,0 +1,27 @@
+[package]
+name = "agents-scheduler"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+agents-core.workspace = true
+agents-store.workspace = true
+async-trait.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+croner.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+agents-store = { workspace = true, features = ["testing"] }
+agents-core = { workspace = true, features = ["testing"] }
+tokio.workspace = true

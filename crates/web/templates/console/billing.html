@@ -1,0 +1,50 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("billing-title") }}{% endblock %}
+{% block center %}
+<h1>{{ shell.tr.t("billing-title") }}</h1>
+<p class="muted">{{ shell.tr.t("billing-intro") }}</p>
+{%- if let Some(a) = account %}
+<section class="card" aria-labelledby="billing-account-h" style="padding:var(--space-4);margin-bottom:var(--space-4)" data-billing-account>
+  <h2 id="billing-account-h">{{ shell.tr.t("billing-account-title") }}</h2>
+  <dl class="kv">
+    <dt>{{ shell.tr.t("billing-cycle") }}</dt><dd>{{ a.cycle }}</dd>
+    <dt>{{ shell.tr.t("billing-quota") }}</dt><dd class="num" data-billing-spend>{{ a.spend }} / {{ a.quota }}</dd>
+    {%- if let Some(t) = a.topup %}<dt>{{ shell.tr.t("billing-topup") }}</dt><dd class="num">{{ t }}</dd>{% endif %}
+    <dt>{{ shell.tr.t("settings-limit-concurrency") }}</dt><dd class="num">{{ a.concurrency }}</dd>
+  </dl>
+  <p class="muted small" style="margin-top:var(--space-3)">{{ shell.tr.t1("usage-quota-resets", "resetDate", a.resets) }}</p>
+</section>
+<section class="card" aria-labelledby="billing-ws-h" style="padding:var(--space-4)">
+  <h2 id="billing-ws-h">{{ shell.tr.t("billing-workspaces-title") }}</h2>
+  <p class="muted small">{{ shell.tr.t("billing-sublimit-help") }}</p>
+  <div class="table-wrap"><table class="table">
+    <thead><tr>
+      <th scope="col">{{ shell.tr.t("billing-col-workspace") }}</th>
+      <th scope="col" class="r">{{ shell.tr.t("billing-col-spend") }}</th>
+      <th scope="col">{{ shell.tr.t("billing-col-sublimit") }}</th>
+    </tr></thead>
+    <tbody>
+    {%- for w in a.workspaces %}
+    {%- let err = errors.get(format!("sublimit-{}", w.id).as_str()) %}
+    <tr data-workspace="{{ w.id }}">
+      <th scope="row">{{ w.name }}</th>
+      <td class="r num">{{ w.spend }}</td>
+      <td>
+        <form method="post" action="/console/account/billing" novalidate class="btn-row"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><input type="hidden" name="workspace" value="{{ w.id }}">
+          <label class="visually-hidden" for="sublimit-{{ w.id }}">{{ shell.tr.t("billing-col-sublimit") }}</label>
+          <input class="input" id="sublimit-{{ w.id }}" name="sublimit" inputmode="decimal" value="{{ w.sublimit }}" placeholder="{{ shell.tr.t("billing-sublimit-none") }}" style="max-width:8rem">
+          <button class="btn btn--small" type="submit">{{ shell.tr.t("common-save") }}</button>
+        </form>
+        {%- if let Some(m) = err %}<p class="field-error" role="alert">{{ shell.tr.msg(m) }}</p>{% endif %}
+      </td>
+    </tr>
+    {%- endfor %}
+    </tbody>
+  </table></div>
+</section>
+{%- else %}
+<section class="card" style="padding:var(--space-4)" data-billing-none>
+  <p>{{ shell.tr.t("billing-none") }}</p>
+</section>
+{%- endif %}
+{% endblock %}

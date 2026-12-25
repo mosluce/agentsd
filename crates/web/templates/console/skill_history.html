@@ -1,0 +1,64 @@
+{% extends "console/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{%- include "console/agent_head.html" %}
+<div class="tab-stack">
+<p><a href="{{ ws_url }}/agents/{{ slug }}/skills">{{ shell.tr.t("skills-history-back") }}</a></p>
+<section class="panel" id="skill-compare" aria-labelledby="skill-compare-h">
+<div class="panel-head"><h2 id="skill-compare-h">{{ title }}</h2>{% if deleted %}<span class="badge badge--danger" id="skill-deleted">{{ shell.tr.t("skills-history-deleted") }}</span>{% endif %}</div>
+<div class="panel-body">
+<form method="get" action="{{ action }}#skill-compare" class="btn-row" id="skill-compare-form">
+<label for="skill-compare-from">{{ shell.tr.t("skills-compare-from") }}</label>
+<select class="select" id="skill-compare-from" name="from" style="width:auto"><option value="">{{ shell.tr.t("skills-compare-previous") }}</option>{% for c in from_choices %}<option value="{{ c.value }}"{% if c.selected %} selected{% endif %}>{{ c.label }}</option>{% endfor %}</select>
+<label for="skill-compare-to">{{ shell.tr.t("skills-compare-to") }}</label>
+<select class="select" id="skill-compare-to" name="to" style="width:auto">{% for c in to_choices %}<option value="{{ c.value }}"{% if c.selected %} selected{% endif %}>{{ c.label }}</option>{% endfor %}</select>
+<button class="btn btn--small" type="submit">{{ shell.tr.t("skills-compare-submit") }}</button>
+</form>
+</div>
+{%- if let Some(c) = comparison %}
+<div class="panel-body" id="skill-comparison">
+<p class="small"><strong>{{ c.from_label }}</strong>{% if c.from_deleted %} <span class="badge badge--danger">{{ shell.tr.t("skills-compare-deleted") }}</span>{% endif %} <span aria-hidden="true">→</span><span class="visually-hidden"> {{ shell.tr.t("proposals-after") }} </span> <strong>{{ c.to_label }}</strong></p>
+<dl class="kv">
+<dt>{{ shell.tr.t("skills-col-actor") }}</dt><dd>{{ c.to.actor }}</dd>
+<dt>{{ shell.tr.t("skills-col-source") }}</dt><dd>{{ c.to.via }}{% if let Some(o) = c.to.origin %} · {{ o }}{% endif %}</dd>
+{%- if let Some(e) = c.to.excerpt %}
+<dt>{{ shell.tr.t("skills-revision-excerpt") }}</dt><dd><blockquote class="prewrap skill-excerpt">{{ e }}</blockquote></dd>
+{%- endif %}
+{%- if c.to_deleted %}
+<dt>{{ shell.tr.t("skills-field-name") }}</dt><dd>{% if let Some(b) = c.name.before %}<del class="diff-before">{{ b }}</del> {% endif %}<span class="badge badge--danger">{{ shell.tr.t("skills-compare-deleted") }}</span></dd>
+{%- else %}
+<dt>{{ shell.tr.t("skills-field-name") }}</dt><dd>{% if let Some(b) = c.name.before %}<del class="diff-before"><span class="visually-hidden">{{ shell.tr.t("proposals-before") }} </span>{{ b }}</del> <span aria-hidden="true">→</span> <span class="visually-hidden">{{ shell.tr.t("proposals-after") }} </span>{% endif %}{{ c.name.after }}</dd>
+<dt>{{ shell.tr.t("skills-field-description") }}</dt><dd>{% if let Some(b) = c.description.before %}<del class="diff-before"><span class="visually-hidden">{{ shell.tr.t("proposals-before") }} </span>{{ b }}</del> <span aria-hidden="true">→</span> <span class="visually-hidden">{{ shell.tr.t("proposals-after") }} </span>{% endif %}{{ c.description.after }}</dd>
+{%- endif %}
+</dl>
+{%- if c.same %}
+<p class="muted" id="skill-compare-same">{{ shell.tr.t("skills-compare-same") }}</p>
+{%- else %}
+<h3 class="small">{{ shell.tr.t("skills-compare-body") }}</h3>
+<pre class="skill-diff" aria-label="{{ shell.tr.t("skills-compare-body") }}">{% for l in c.diff %}{% if l.class == "add" %}<ins class="diff-line diff-line--add"><span class="visually-hidden">{{ shell.tr.t("skills-diff-added") }} </span><span aria-hidden="true">+ </span>{{ l.text }}</ins>{% else if l.class == "del" %}<del class="diff-line diff-line--del"><span class="visually-hidden">{{ shell.tr.t("skills-diff-removed") }} </span><span aria-hidden="true">- </span>{{ l.text }}</del>{% else %}<span class="diff-line"><span aria-hidden="true">  </span>{{ l.text }}</span>{% endif %}{% endfor %}</pre>
+{%- endif %}
+</div>
+{%- endif %}
+</section>
+<section class="panel" id="skill-timeline" aria-labelledby="skill-timeline-h">
+<div class="panel-head"><h2 id="skill-timeline-h">{{ shell.tr.t("skills-timeline-title") }}</h2><span class="muted">{{ shell.tr.n("skills-timeline-count", "count", revisions.len()) }}</span></div>
+<div class="panel-body"><p class="muted small">{{ shell.tr.t("skills-timeline-intro") }}</p>
+<ol class="stack" style="list-style:none;padding:0">
+{%- for r in revisions %}
+<li class="card" id="revision-{{ r.id }}"{% if r.selected %} aria-current="true"{% endif %}>
+<div class="card-title"><h3 class="small"><span class="badge badge--{{ r.tone }}">{{ r.action }}</span> #{{ r.id }} · {{ r.skill_name }}</h3><span class="muted small">{{ r.at }}</span></div>
+<p class="small">{{ r.actor }} · {{ r.via }}{% if let Some(o) = r.origin %} · {{ o }}{% endif %}{% if let Some(run) = r.run_id %}<span class="muted mono"> · {{ run }}</span>{% endif %}</p>
+{%- if let Some(f) = r.restored_from %}<p class="small muted">{{ f }}</p>{% endif %}
+{%- if let Some(e) = r.excerpt %}<blockquote class="prewrap skill-excerpt small">{{ e }}</blockquote>{% endif %}
+<div class="btn-row"><a class="btn btn--small" href="{{ r.history_href }}#skill-compare">{{ shell.tr.t("skills-revision-show") }}<span class="visually-hidden"> #{{ r.id }}</span></a>
+{%- if let Some(a) = r.restore_action %}
+<form method="post" action="{{ a }}" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--small" type="submit">{{ shell.tr.t("skills-revision-restore") }}<span class="visually-hidden"> #{{ r.id }}</span></button></form>
+{%- endif %}</div>
+</li>
+{%- endfor %}
+</ol>
+<p class="muted small">{{ shell.tr.t("common-utc-note") }}</p>
+</div>
+</section>
+</div>
+{% endblock %}

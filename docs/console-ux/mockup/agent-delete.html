@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Delete Writing Helper? · Agents</title>
+<link rel="stylesheet" href="console.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="app-header">
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">A</span>Agents</a>
+  <details class="menu menu--left">
+    <summary aria-label="Current workspace: Acme Studio"><span class="label">Acme Studio</span></summary>
+    <div class="menu-panel">
+      <div class="menu-meta">Switch workspace</div>
+      <ul>
+        <li><a href="overview.html" aria-current="true">Acme Studio</a></li>
+        <li><a href="workspaces.html">Kenji's Lab</a></li>
+      </ul>
+      <hr>
+      <ul><li><a href="workspace-new.html">+ Create a new workspace</a></li></ul>
+    </div>
+  </details>
+  <span class="header-spacer"></span>
+  <details class="menu">
+    <summary aria-label="Language: English"><span class="label">English</span></summary>
+    <div class="menu-panel">
+      <form method="post" action="/console/lang">
+        <input type="hidden" name="csrf" value="mock">
+        <input type="hidden" name="next" value="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/">
+        <ul><li><button type="submit" name="lang" value="en" lang="en" aria-current="true">English</button></li><li><button type="submit" name="lang" value="zh-Hant" lang="zh-Hant">繁體中文</button></li><li><button type="submit" name="lang" value="ja" lang="ja">日本語</button></li></ul>
+      </form>
+    </div>
+  </details>
+  <details class="menu menu--account">
+    <summary aria-label="Account"><span class="avatar avatar--sm" aria-hidden="true">MC</span><span class="label">Mei Chen</span></summary>
+    <div class="menu-panel">
+      <div class="menu-meta">Signed in as Mei Chen<br>User ID 284019573920184321</div>
+      <hr>
+      <form method="post" action="/console/logout"><input type="hidden" name="csrf" value="mock">
+        <button type="submit" formaction="login.html" formmethod="get">Sign out</button></form>
+    </div>
+  </details>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="Workspace navigation">
+  <ul class="nav">
+    <li><a href="overview.html">Overview</a></li><li><a href="agents.html" aria-current="page">Agents</a></li><li><a href="bot.html">Discord bot<span class="nav-extra tone-success"><span class="dot" aria-hidden="true"></span><span class="visually-hidden">Connected</span></span></a></li><li><a href="servers.html">Servers &amp; roles</a></li><li><a href="usage.html">Usage</a></li><li><a href="members.html">Members</a></li><li><a href="settings.html">Settings</a></li>
+  </ul>
+</nav>
+<main id="main" class="main" tabindex="-1"><div class="main-inner">
+<p class="mock-note">Mockup: generic confirm template; here the typed ID didn't match (case-sensitive).</p>
+<div class="narrow">
+<h1>Delete Writing Helper?</h1>
+<div class="error-summary" role="alert" tabindex="-1"><h2>There is 1 problem to fix</h2><ul><li><a href="#confirm">The ID you typed doesn't match. Type writer exactly.</a></li></ul></div>
+<p>This can't be undone. The following will be deleted:</p>
+<ul class="consequences"><li>2 channel connections</li><li>1 schedule</li><li>All conversation history</li><li>Google Drive authorization and the list of picked files</li><li>All files in the agent's workspace</li></ul>
+<p class="muted">Any conversation in progress is stopped. Usage records are kept for billing.</p>
+<form method="post" action="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/agents/writer/delete" novalidate><input type="hidden" name="csrf" value="mock">
+  <div class="field field--error">
+    <label for="confirm">Type the agent ID <code>writer</code> to confirm</label>
+    <p class="field-error" id="confirm-error">The ID you typed doesn't match. Type writer exactly.</p>
+    <input class="input input--mono input--short" id="confirm" name="confirm" autocomplete="off" spellcheck="false" aria-invalid="true" aria-describedby="confirm-error" value="Writer">
+  </div>
+  <div class="btn-row"><button class="btn btn--danger" type="submit" formaction="agents.html" formmethod="get">Delete agent writer</button><a class="btn btn--ghost" href="agent-edit.html">Cancel</a></div>
+</form>
+</div>
+</div></main>
+</div>
+<footer class="footer">
+  <a href="#">Documentation</a>
+  <span>Version 0.4.0</span>
+</footer>
+</body>
+</html>

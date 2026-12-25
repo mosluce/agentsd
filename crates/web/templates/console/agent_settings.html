@@ -1,0 +1,61 @@
+{% extends "console/base.html" %}
+{% block title %}{{ head.name }}{% endblock %}
+{% block content %}
+{%- include "console/agent_head.html" %}
+{%- let name_error = errors.get("name") %}
+{%- let slug_error = errors.get("slug") %}
+{%- let model_error = errors.get("model") %}
+{%- let effort_error = errors.get("effort") %}
+{%- let instructions_error = errors.get("instructions") %}
+<form method="post" action="{{ action }}" novalidate class="rows-form"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><input type="hidden" name="section" value="settings">
+<div class="row{% if name_error.is_some() %} field--error{% endif %}">
+  <div><label class="row-label" for="name">{{ shell.tr.t("agents-field-name") }}</label><p class="row-hint" id="name-hint">{{ name_hint }}</p></div>
+  <div class="row-control">
+  {%- if let Some(m) = name_error %}<p class="field-error" id="name-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+  <input class="input" id="name" name="name" maxlength="80" value="{{ v.name }}"{% if name_error.is_some() %} aria-invalid="true" aria-describedby="name-hint name-error"{% else %} aria-describedby="name-hint"{% endif %}></div>
+</div>
+<div class="row{% if slug_error.is_some() %} field--error{% endif %}">
+  <div><label class="row-label" for="slug">{{ shell.tr.t("agents-field-slug") }}</label><p class="row-hint" id="slug-hint">{{ shell.tr.t("agents-field-slug-hint") }}</p></div>
+  <div class="row-control">
+  {%- if let Some(m) = slug_error %}<p class="field-error" id="slug-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+  <input class="input input--mono input--short" id="slug" name="slug" maxlength="63" autocapitalize="off" autocomplete="off" spellcheck="false" value="{{ v.slug }}"{% if slug_error.is_some() %} aria-invalid="true" aria-describedby="slug-hint slug-error"{% else %} aria-describedby="slug-hint"{% endif %}>
+  <p class="field-note">{{ shell.tr.t("agents-slug-change-warning") }}</p></div>
+</div>
+<div class="row{% if model_error.is_some() %} field--error{% endif %}">
+  <div><label class="row-label" for="model">{{ shell.tr.t("agents-field-model") }}</label><p class="row-hint" id="model-hint">{{ shell.tr.t("agents-field-model-hint") }}</p></div>
+  <div class="row-control">
+  {%- if let Some(m) = model_error %}<p class="field-error" id="model-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+  {%- if let Some(fixed) = lock.model %}
+  <p class="mono" id="model">{{ fixed }} <span class="status status--idle">{{ shell.tr.t("agents-model-platform-badge") }}</span></p>
+  {%- else %}
+  <select class="select" id="model" name="model"{% if model_error.is_some() %} aria-invalid="true" aria-describedby="model-hint model-error"{% else %} aria-describedby="model-hint"{% endif %}><option value="">{{ shell.tr.t("agents-model-placeholder") }}</option>
+  {%- for g in models %}<optgroup label="{{ g.label }}">{% for m in g.choices %}<option value="{{ m.id }}"{% if m.selected %} selected{% endif %}>{{ m.label }}</option>{% endfor %}</optgroup>{% endfor -%}
+  </select>
+  {%- endif %}
+  {%- if let Some(note) = lock.note %}<p class="field-note" id="model-platform-note">{{ note }} <a href="{{ ws_url }}/settings#model-keys">{{ shell.tr.t("agents-model-register-key") }}</a></p>{% endif %}
+  {%- if let Some(stored) = lock.stored %}<p class="field-note" id="model-stored-note">{{ stored }}</p>{% endif %}</div>
+</div>
+<div class="row{% if effort_error.is_some() %} field--error{% endif %}">
+  <div><span class="row-label" id="effort-label">{{ shell.tr.t("agents-field-effort") }}</span><p class="row-hint" id="effort-hint">{{ shell.tr.t("agents-field-effort-hint") }}</p></div>
+  <div class="row-control">
+  {%- if let Some(m) = effort_error %}<p class="field-error" id="effort-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+  {%- if let Some(fixed) = lock.effort %}
+  <p id="effort">{{ fixed }}</p>
+  {%- else %}
+  <div class="pick" id="effort" role="radiogroup" aria-labelledby="effort-label"{% if effort_error.is_some() %} aria-describedby="effort-hint effort-error"{% else %} aria-describedby="effort-hint"{% endif %}>
+  {%- for e in efforts %}<label><input type="radio" name="effort" value="{{ e.value }}"{% if e.checked %} checked{% endif %}>{{ e.title }}</label>{% endfor -%}
+  </div>
+  <dl class="pick-hints">
+  {%- for e in efforts %}<dt>{{ e.title }}</dt><dd>{{ e.hint }}</dd>{% endfor -%}
+  </dl>
+  {%- endif %}</div>
+</div>
+<div class="row{% if instructions_error.is_some() %} field--error{% endif %}">
+  <div><label class="row-label" for="instructions">{{ shell.tr.t("agents-field-instructions") }} <span class="opt">({{ shell.tr.t("common-optional") }})</span></label><p class="row-hint" id="instructions-hint">{{ instructions_hint }}</p></div>
+  <div class="row-control">
+  {%- if let Some(m) = instructions_error %}<p class="field-error" id="instructions-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+  <textarea class="textarea" id="instructions" name="instructions" rows="12"{% if instructions_error.is_some() %} aria-invalid="true" aria-describedby="instructions-hint instructions-error"{% else %} aria-describedby="instructions-hint"{% endif %}>{{ v.instructions }}</textarea></div>
+</div>
+<div class="savebar"><span class="muted">{{ shell.tr.t("agents-save-section-note") }}</span><a class="btn" href="{{ ws_url }}/agents">{{ shell.tr.t("common-cancel") }}</a><button class="btn btn--primary" type="submit">{{ shell.tr.t("agents-save-settings") }}</button></div>
+</form>
+{% endblock %}

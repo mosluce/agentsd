@@ -1,0 +1,38 @@
+[
+  {
+    "interaction_id": "1700000000000000007",
+    "token": "fixture-interaction-token",
+    "application_id": "1800000000000000008",
+    "guild_id": "1100000000000000001",
+    "channel_id": "1200000000000000002",
+    "thread_parent_id": null,
+    "user_id": "1400000000000000004",
+    "user_display_name": "Alice",
+    "role_ids": ["1900000000000000009"],
+    "data": {
+      "type": "command",
+      "name": "schedule add",
+      "options": {
+        "cron": "0 9 * * 1-5",
+        "prompt": "daily report",
+        "tz": "Asia/Taipei"
+      }
+    }
+  },
+  {
+    "interaction_id": "1700000000000000010",
+    "token": "fixture-interaction-token",
+    "application_id": "1800000000000000008",
+    "guild_id": "1100000000000000001",
+    "channel_id": "1200000000000000011",
+    "thread_parent_id": "1200000000000000002",
+    "user_id": "1400000000000000004",
+    "user_display_name": "Alice",
+    "role_ids": [],
+    "data": {
+      "type": "component",
+      "message_id": "1300000000000000012",
+      "custom_id": "proposal:approve:p1"
+    }
+  }
+]

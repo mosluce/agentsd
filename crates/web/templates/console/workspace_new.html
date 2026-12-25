@@ -1,0 +1,29 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("workspaces-new-title") }}{% endblock %}
+{% block center %}
+<h1>{{ shell.tr.t("workspaces-new-title") }}</h1>
+<p>{{ shell.tr.t("workspaces-new-intro") }}</p>
+{%- include "console/errors.html" %}
+<form method="post" action="/console/workspaces" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+  {%- let code_error = errors.get("code") %}
+  <div class="field{% if code_error.is_some() %} field--error{% endif %}">
+    <label for="code">{{ shell.tr.t("workspaces-field-code") }}</label>
+    <p class="hint" id="code-hint">{{ shell.tr.t("workspaces-field-code-hint") }}</p>
+    {%- if let Some(m) = code_error %}
+    <p class="field-error" id="code-error">{{ shell.tr.msg(m) }}</p>
+    {%- endif %}
+    <input class="input input--mono" id="code" name="code" autocomplete="off" spellcheck="false"{% if code_error.is_some() %} aria-invalid="true" aria-describedby="code-hint code-error"{% else %} aria-describedby="code-hint"{% endif %}>
+  </div>
+  {%- let name_error = errors.get("name") %}
+  <div class="field{% if name_error.is_some() %} field--error{% endif %}">
+    <label for="name">{{ shell.tr.t("workspaces-field-name") }}</label>
+    <p class="hint" id="name-hint">{{ shell.tr.n("workspaces-field-name-hint", "max", max) }}</p>
+    {%- if let Some(m) = name_error %}
+    <p class="field-error" id="name-error">{{ shell.tr.msg(m) }}</p>
+    {%- endif %}
+    <input class="input" id="name" name="name" maxlength="{{ max }}" value="{{ name }}"{% if name_error.is_some() %} aria-invalid="true" aria-describedby="name-hint name-error"{% else %} aria-describedby="name-hint"{% endif %}>
+  </div>
+  <div class="btn-row"><button class="btn btn--primary" type="submit">{{ shell.tr.t("workspaces-new-submit") }}</button></div>
+</form>
+<p class="muted small" style="margin-top:var(--space-5)">{{ shell.tr.t("workspaces-new-no-code") }}</p>
+{% endblock %}

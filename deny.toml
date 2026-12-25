@@ -1,0 +1,79 @@
+# cargo-deny policy (openspec security-hardening D11). Run via
+# scripts/security-audit.sh; scripts/lima-prod-setup.sh runs it before building.
+
+[advisories]
+# RustSec advisory database (default). Yanked crates fail the audit.
+yanked = "deny"
+# Every ignore needs: crate, advisory id, and why it is not exploitable here
+# (or that no fix exists). Re-check on each audit.
+ignore = [
+  # --- basic-toml 0.1.10: unmaintained (build-time only) ---
+  # Pulled in by askama_derive (proc-macro, compile time), never linked into
+  # agentsd. No fix without a newer askama; revisit when askama drops it.
+  { id = "RUSTSEC-2026-0374", reason = "build-time proc-macro dependency of askama_derive; not in the runtime binary" },
+
+  # --- chrono 0.4.45 / chrono-tz 0.10.4: unmaintained (no vulnerability) ---
+  # Advisories published 2026-11; "no safe upgrade is available" (all
+  # versions). Used directly by our crates and by sqlx-sqlite. Migrating to
+  # jiff/time is a separate change; revisit then.
+  { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, no known vulnerability, no upgrade exists; migration to jiff/time tracked separately" },
+  { id = "RUSTSEC-2026-0555", reason = "chrono-tz unmaintained, no known vulnerability, no upgrade exists; migration to jiff/time tracked separately" },
+
+  # --- rustls 0.22.4 / rustls-webpki 0.102.8 ---
+  # Only reachable through serenity 0.12.5 -> tokio-tungstenite 0.21 (the
+  # Discord gateway websocket client). All HTTPS elsewhere uses rustls 0.23 /
+  # webpki 0.103 (reqwest 0.13, hyper-rustls, aws). The patched releases are in
+  # the 0.23 / 0.103 lines; `cargo update` cannot reach them, the fix needs a
+  # serenity upgrade (Cargo.toml). Connections only go to the fixed Discord
+  # gateway host, so there is no attacker-chosen server name or certificate.
+  { id = "RUSTSEC-2026-0346", reason = "rustls 0.22 (serenity gateway): Debug of session values leaks secrets; we never log them. Needs serenity upgrade" },
+  { id = "RUSTSEC-2026-0349", reason = "rustls 0.22 (serenity gateway): ServerHello downgrade to classical KX; peer is fixed Discord host. Needs serenity upgrade" },
+  { id = "RUSTSEC-2026-0049", reason = "rustls-webpki 0.102 (serenity gateway): CRL matching; no CRLs are configured. Needs serenity upgrade" },
+  { id = "RUSTSEC-2026-0098", reason = "rustls-webpki 0.102 (serenity gateway): URI name constraints; no URI names asserted. Needs serenity upgrade" },
+  { id = "RUSTSEC-2026-0099", reason = "rustls-webpki 0.102 (serenity gateway): wildcard name constraints; webpki trust roots only. Needs serenity upgrade" },
+  { id = "RUSTSEC-2026-0104", reason = "rustls-webpki 0.102 (serenity gateway): CRL parsing panic; no CRLs are parsed. Needs serenity upgrade" },
+  { id = "RUSTSEC-2026-0382", reason = "rustls-webpki 0.102 (serenity gateway): distrusted emSign intermediates; only Discord's gateway certificate chain is used. Needs serenity upgrade" },
+
+  # --- libsqlite3-sys 0.37 (bundled SQLite < 3.54, CVE-2026-119375) ---
+  # Uninitialized page-cache reads need a crafted database + `-wal` pair
+  # written by a less trusted party. agentsd only opens its own agents.db in
+  # data_dir (written only by the platform user); sandboxes write only inside
+  # their tenant workspace and agentsd never opens SQLite files from there.
+  # The fix (libsqlite3-sys 0.39) is not reachable: sqlx-sqlite 0.9.0, the
+  # latest, pins 0.37. Revisit when sqlx releases support for 0.39.
+  { id = "RUSTSEC-2026-0459", reason = "libsqlite3-sys 0.37 via sqlx-sqlite 0.9: only the platform-owned agents.db is opened; no attacker-written db/-wal pairs. Needs an sqlx release on libsqlite3-sys 0.39" },
+]
+
+[sources]
+# Only crates.io; no other registries and no git dependencies.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
+
+[bans]
+multiple-versions = "warn"
+wildcards = "allow"
+
+[licenses]
+# Exactly the licenses the current dependency tree uses (from `cargo deny list`,
+# reviewed 2026-11-07). Crates offered under "A OR B" only need one allowed
+# alternative: self_cell (Apache-2.0 OR GPL-2.0-only) and r-efi (MIT OR
+# Apache-2.0 OR LGPL-2.1-or-later) are used under their permissive option, so
+# GPL/LGPL are deliberately NOT allowed. Add a license here only after review.
+allow = [
+  "0BSD",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "BSL-1.0",
+  "CC0-1.0",
+  "CDLA-Permissive-2.0",
+  "ISC",
+  "MIT",
+  "MIT-0",
+  "Unicode-3.0",
+  "Unlicense",
+  "Zlib",
+]

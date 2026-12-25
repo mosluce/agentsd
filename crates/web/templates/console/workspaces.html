@@ -1,0 +1,32 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("workspaces-title") }}{% endblock %}
+{% block center %}
+<h1>{{ shell.tr.t("workspaces-title") }}</h1>
+<p class="muted">{{ shell.tr.t("workspaces-intro") }}</p>
+<ul style="list-style:none;padding:0;display:grid;gap:var(--space-3)">
+  {%- for r in rows %}
+  <li class="card" style="padding:var(--space-4)"><a href="/console/w/{{ r.id }}" style="font-weight:600">{{ r.name }}</a>
+    <div class="btn-row" style="margin-top:var(--space-2)"><span class="badge badge--{{ r.role_tone }}">{{ r.role }}</span>
+    {%- if r.suspended %}<span class="status status--warn">{{ shell.tr.t("workspaces-suspended") }}</span>
+    {%- else %}<span class="status status--{{ r.bot.status_class() }}">{{ r.bot.label }}</span>{% endif %}</div></li>
+  {%- endfor %}
+</ul>
+{%- if let Some(dm) = dm %}
+<section class="card" id="dm-workspace" aria-labelledby="dm-ws-h" style="padding:var(--space-4);margin-bottom:var(--space-4)">
+  <h2 id="dm-ws-h">{{ shell.tr.t("workspaces-dm-title") }}</h2>
+  <p class="muted">{{ shell.tr.t("workspaces-dm-intro") }}</p>
+  <form method="post" action="/console/workspaces/dm" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    <div class="field">
+      <label for="dm-ws">{{ shell.tr.t("workspaces-dm-field") }}</label>
+      {%- if dm.current.is_none() %}<p class="hint" id="dm-ws-hint">{{ shell.tr.t("workspaces-dm-unset") }}</p>{% endif %}
+      <select class="select" id="dm-ws" name="workspace"{% if dm.current.is_none() %} aria-describedby="dm-ws-hint"{% endif %}>
+        {%- if dm.current.is_none() %}<option value="">{{ shell.tr.t("workspaces-dm-choose") }}</option>{% endif %}
+        {%- for (id, name) in dm.options %}<option value="{{ id }}"{% if dm.is_current(id) %} selected{% endif %}>{{ name }}</option>{% endfor -%}
+      </select>
+    </div>
+    <button class="btn" type="submit">{{ shell.tr.t("workspaces-dm-submit") }}</button>
+  </form>
+</section>
+{%- endif %}
+<p><a href="/console/workspaces/new">{{ shell.tr.t("workspaces-new-link") }}</a></p>
+{% endblock %}

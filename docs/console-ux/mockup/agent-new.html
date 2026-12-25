@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Create agent · Agents</title>
+<link rel="stylesheet" href="console.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="app-header">
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">A</span>Agents</a>
+  <details class="menu menu--left">
+    <summary aria-label="Current workspace: Acme Studio"><span class="label">Acme Studio</span></summary>
+    <div class="menu-panel">
+      <div class="menu-meta">Switch workspace</div>
+      <ul>
+        <li><a href="overview.html" aria-current="true">Acme Studio</a></li>
+        <li><a href="workspaces.html">Kenji's Lab</a></li>
+      </ul>
+      <hr>
+      <ul><li><a href="workspace-new.html">+ Create a new workspace</a></li></ul>
+    </div>
+  </details>
+  <span class="header-spacer"></span>
+  <details class="menu">
+    <summary aria-label="Language: English"><span class="label">English</span></summary>
+    <div class="menu-panel">
+      <form method="post" action="/console/lang">
+        <input type="hidden" name="csrf" value="mock">
+        <input type="hidden" name="next" value="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/">
+        <ul><li><button type="submit" name="lang" value="en" lang="en" aria-current="true">English</button></li><li><button type="submit" name="lang" value="zh-Hant" lang="zh-Hant">繁體中文</button></li><li><button type="submit" name="lang" value="ja" lang="ja">日本語</button></li></ul>
+      </form>
+    </div>
+  </details>
+  <details class="menu menu--account">
+    <summary aria-label="Account"><span class="avatar avatar--sm" aria-hidden="true">MC</span><span class="label">Mei Chen</span></summary>
+    <div class="menu-panel">
+      <div class="menu-meta">Signed in as Mei Chen<br>User ID 284019573920184321</div>
+      <hr>
+      <form method="post" action="/console/logout"><input type="hidden" name="csrf" value="mock">
+        <button type="submit" formaction="login.html" formmethod="get">Sign out</button></form>
+    </div>
+  </details>
+</header>
+<div class="shell">
+<nav class="sidebar" aria-label="Workspace navigation">
+  <ul class="nav">
+    <li><a href="overview.html">Overview</a></li><li><a href="agents.html" aria-current="page">Agents</a></li><li><a href="bot.html">Discord bot<span class="nav-extra tone-success"><span class="dot" aria-hidden="true"></span><span class="visually-hidden">Connected</span></span></a></li><li><a href="servers.html">Servers &amp; roles</a></li><li><a href="usage.html">Usage</a></li><li><a href="members.html">Members</a></li><li><a href="settings.html">Settings</a></li>
+  </ul>
+</nav>
+<main id="main" class="main" tabindex="-1"><div class="main-inner">
+<p class="mock-note">Mockup: submitted with a duplicate ID and no model: 422, error summary focused, input kept.</p><div class="page-head"><div><h1>Create agent</h1></div></div><div class="error-summary" role="alert" tabindex="-1"><h2>There are 2 problems to fix</h2><ul><li><a href="#slug">The ID “writer” is already used by another agent in this workspace.</a></li><li><a href="#model">Choose a model.</a></li></ul></div><form method="post" action="/console/w/3f9c2a1e-7b4d-4c8e-9a21-5d6e7f8a9b0c/agents" novalidate class="form"><input type="hidden" name="csrf" value="mock">
+<h2 class="visually-hidden">Basics</h2>
+<div class="field"><label for="name">Name</label>
+<p class="hint" id="name-hint">Shown in the console. Up to 80 characters.</p>
+<input class="input" id="name" name="name" maxlength="80" value="Writing Helper 2" aria-describedby="name-hint"></div><div class="field field--error"><label for="slug">Agent ID</label>
+<p class="hint" id="slug-hint">Used in Discord: /agent bind agent:&lt;id&gt;. Lowercase letters, numbers, - and _. Start with a letter or number.</p><p class="field-error" id="slug-error">The ID “writer” is already used by another agent in this workspace.</p>
+<input class="input input--mono input--short" id="slug" name="slug" maxlength="63" autocapitalize="off" autocomplete="off" spellcheck="false" value="writer" aria-invalid="true" aria-describedby="slug-hint slug-error"></div>
+<div class="form-section"><h2>Model and behavior</h2><div class="field field--error"><label for="model">Model</label>
+<p class="hint" id="model-hint">Only models available on this platform are listed.</p><p class="field-error" id="model-error">Choose a model.</p>
+<select class="select" id="model" name="model" aria-invalid="true" aria-describedby="model-hint model-error"><option value="">Choose a model</option><option value="claude-opus-5-5">claude-opus-5-5 — $15 input / $75 output per 1M tokens</option><option value="claude-sonnet-5-5">claude-sonnet-5-5 — $3 input / $15 output per 1M tokens</option><option value="claude-haiku-5-5">claude-haiku-5-5 — $1 input / $5 output per 1M tokens</option></select></div><fieldset aria-describedby="effort-hint"><legend>Reasoning effort</legend>
+<p class="hint muted small" id="effort-hint">Higher effort can give better answers but is slower and costs more.</p><div class="choice-grid"><label class="choice"><input type="radio" name="effort" value="low">
+<span><span class="choice-title">Low</span><span class="choice-hint">Fastest. Good for simple questions.</span></span></label><label class="choice"><input type="radio" name="effort" value="medium" checked>
+<span><span class="choice-title">Medium</span><span class="choice-hint">Balanced. A good default.</span></span></label><label class="choice"><input type="radio" name="effort" value="high">
+<span><span class="choice-title">High</span><span class="choice-hint">More careful reasoning for harder tasks.</span></span></label><label class="choice"><input type="radio" name="effort" value="xhigh">
+<span><span class="choice-title">Extra high</span><span class="choice-hint">For complex multi-step work.</span></span></label><label class="choice"><input type="radio" name="effort" value="max">
+<span><span class="choice-title">Max</span><span class="choice-hint">The most thorough and the most expensive.</span></span></label></div></fieldset><div class="field"><label for="instructions">Instructions <span class="req">(optional)</span></label>
+<p class="hint" id="instructions-hint">Tell the agent who it is, how to answer and what to avoid. Up to 32,000 characters.</p>
+<textarea class="textarea" id="instructions" name="instructions" rows="12" aria-describedby="instructions-hint">You help draft and edit documents.
+Answer in the language of the question.</textarea></div></div>
+<div class="form-section"><h2>Access</h2><fieldset><legend>Network access</legend>
+<label class="choice"><input type="radio" name="network" value="none" checked><span><span class="choice-title">No network (recommended)</span><span class="choice-hint">The agent's tools can't reach the internet.</span></span></label>
+<label class="choice"><input type="radio" name="network" value="egress"><span><span class="choice-title">Allow internet access</span><span class="choice-hint">The agent can download packages and call external services. It still can't reach other agents or the platform's internal services.</span></span></label></fieldset><fieldset><legend>Connectors <span class="req">(optional)</span></legend>
+<label class="choice"><input type="checkbox" name="connectors" value="gdrive"><span><span class="choice-title">Google Drive</span><span class="choice-hint">After saving, run /drive connect in a connected Discord channel to authorize.</span></span></label></fieldset></div>
+<details class="disclosure"><summary>Advanced: resource limits</summary><div class="disclosure-body">
+<div class="field"><label for="cpus">CPUs <span class="req">(optional)</span></label>
+<p class="hint" id="cpus-hint">Leave empty to use the platform default (1.0). Maximum 2.0.</p>
+<input class="input input--short num" id="cpus" name="cpus" inputmode="decimal" aria-describedby="cpus-hint"></div><div class="field"><label for="memory_mb">Memory (MB) <span class="req">(optional)</span></label>
+<p class="hint" id="memory_mb-hint">Leave empty to use the platform default (2048). Maximum 4096.</p>
+<input class="input input--short num" id="memory_mb" name="memory_mb" inputmode="numeric" aria-describedby="memory_mb-hint"></div><div class="field"><label for="pids">Max processes <span class="req">(optional)</span></label>
+<p class="hint" id="pids-hint">Leave empty to use the platform default (512). Maximum 1024.</p>
+<input class="input input--short num" id="pids" name="pids" inputmode="numeric" aria-describedby="pids-hint"></div>
+</div></details>
+<div class="btn-row"><button class="btn btn--primary" type="submit" formaction="agents.html" formmethod="get">Create agent</button><a class="btn btn--ghost" href="agents.html">Cancel</a></div>
+</form>
+</div></main>
+</div>
+<footer class="footer">
+  <a href="#">Documentation</a>
+  <span>Version 0.4.0</span>
+</footer>
+</body>
+</html>

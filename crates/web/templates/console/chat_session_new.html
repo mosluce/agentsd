@@ -1,0 +1,31 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("chat-session-new-title") }}{% endblock %}
+{% block content %}
+<nav aria-label="{{ shell.tr.t("chat-breadcrumb") }}"><p class="crumb"><a href="{{ ws_url }}/chat">{{ shell.tr.t("chat-title") }}</a> / {{ shell.tr.t("chat-session-new-title") }}</p></nav>
+<div class="page-head"><div><h1>{{ shell.tr.t("chat-session-new-title") }}</h1><p>{{ shell.tr.t("chat-session-new-lead") }}</p></div></div>
+{%- include "console/errors.html" %}
+{%- let name_error = errors.get("name") %}
+{%- let agent_error = errors.get("agent") %}
+{%- if agents.is_empty() %}
+<section class="card narrow"><p>{{ shell.tr.t("chat-agents-empty") }}</p>
+<div class="btn-row"><a class="btn btn--primary" href="{{ ws_url }}/agents/new">{{ shell.tr.t("chat-agents-create") }}</a><a class="btn btn--ghost" href="{{ ws_url }}/chat">{{ shell.tr.t("common-cancel") }}</a></div></section>
+{%- else %}
+<form method="post" action="{{ ws_url }}/chat/sessions" novalidate class="rows-form create"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+<div class="row{% if name_error.is_some() %} field--error{% endif %}">
+  <div><label class="row-label" for="name">{{ shell.tr.t("chat-field-session-name") }}</label><p class="row-hint" id="name-hint">{{ shell.tr.t1("chat-field-session-name-hint", "max", max_name) }}</p></div>
+  <div class="row-control">
+  {%- if let Some(m) = name_error %}<p class="field-error" id="name-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+  <input class="input" id="name" name="name" maxlength="{{ max_name }}" value="{{ name_value }}"{% if name_error.is_some() %} aria-invalid="true" aria-describedby="name-hint name-error"{% else %} aria-describedby="name-hint"{% endif %}></div>
+</div>
+<div class="row{% if agent_error.is_some() %} field--error{% endif %}">
+  <div><label class="row-label" for="agent">{{ shell.tr.t("chat-field-agent") }}</label><p class="row-hint" id="agent-hint">{{ shell.tr.t("chat-field-agent-hint") }}</p></div>
+  <div class="row-control">
+  {%- if let Some(m) = agent_error %}<p class="field-error" id="agent-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+  <select class="select" id="agent" name="agent"{% if agent_error.is_some() %} aria-invalid="true" aria-describedby="agent-hint agent-error"{% else %} aria-describedby="agent-hint"{% endif %}><option value="">{{ shell.tr.t("chat-field-agent-placeholder") }}</option>
+  {%- for (slug, name) in agents %}<option value="{{ slug }}"{% if slug.as_str() == agent_value.as_str() %} selected{% endif %}>{{ name }} (@{{ slug }})</option>{% endfor -%}
+  </select></div>
+</div>
+<div class="savebar"><a class="btn" href="{{ ws_url }}/chat">{{ shell.tr.t("common-cancel") }}</a><button class="btn btn--primary" type="submit">{{ shell.tr.t("chat-session-create-submit") }}</button></div>
+</form>
+{%- endif %}
+{% endblock %}

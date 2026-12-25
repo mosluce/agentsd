@@ -1,0 +1,49 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("setup-title") }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shell.tr.t("setup-title") }}</h1><p>{{ shell.tr.t("setup-shared-intro") }}</p></div></div>
+<section class="card" aria-labelledby="setup-h" style="margin-bottom:var(--space-5)">
+  <div class="card-title"><h2 id="setup-h">{{ shell.tr.t("setup-card-title") }}</h2><span class="muted">{{ progress }}</span></div>
+  <progress class="progress" aria-label="{{ progress }}" max="{{ checklist.steps.len() }}" value="{{ checklist.done() }}">{{ checklist.done() }}/{{ checklist.steps.len() }}</progress>
+  {%- include "console/checklist.html" %}
+</section>
+{%- if checklist.complete() %}
+<div class="alerts"><div class="alert alert--success" role="status"><span class="alert-icon" aria-hidden="true">✓</span>
+<div class="alert-body"><p class="alert-title">{{ shell.tr.t("setup-complete-title") }}</p><p>{{ shell.tr.t("setup-complete-body") }}</p></div></div></div>
+{%- endif %}
+<div class="stack-lg">
+{%- let s = step(0) %}
+<section class="card guide-step" id="join">
+  <h2 class="{{ s.class }}"><span class="step-icon" aria-hidden="true">{{ s.icon }}</span>{{ shell.tr.t("setup-join-title") }} <span class="status status--{{ s.tone }}">{{ s.status }}</span></h2>
+  {%- if !shared.claims.is_empty() %}
+  <p>{{ shell.tr.t("setup-join-done") }}</p>
+  <ul>{% for c in shared.claims %}<li><strong>{{ c.guild_name }}</strong></li>{% endfor %}</ul>
+  <p class="small"><a href="{{ ws_url }}/servers">{{ shell.tr.t("nav-servers") }}</a></p>
+  {%- else if shared.capacity_full %}
+  <p>{{ shell.tr.t("servers-capacity-body") }}</p>
+  <p><a class="btn btn--primary" href="{{ ws_url }}/setup?mode=own">{{ shell.tr.t("setup-step-join-full-action") }}</a></p>
+  {%- else %}
+  <ol><li>{{ shell.tr.t("setup-join-1") }}</li><li>{{ shell.tr.t("setup-join-2") }}</li><li>{{ shell.tr.t("setup-join-3") }}</li></ol>
+  <p><a class="btn btn--primary" href="{{ ws_url }}/discord/install">{{ shell.tr.t("servers-install-button") }}</a></p>
+  <p class="muted small">{{ shell.tr.t("servers-install-hint") }}</p>
+  {%- endif %}
+</section>
+{%- let s = step(1) %}
+<section class="card guide-step" id="agent">
+  <h2 class="{{ s.class }}"><span class="step-icon" aria-hidden="true">{{ s.icon }}</span>{{ shell.tr.t("setup-agent-title") }} <span class="status status--{{ s.tone }}">{{ s.status }}</span></h2>
+  <p>{{ shell.tr.t("setup-agent-intro") }}</p>
+  <p><a class="btn" href="{{ ws_url }}/agents/new?from=setup">{{ shell.tr.t("setup-step-agent-action") }}</a></p>
+</section>
+{%- let s = step(2) %}
+<section class="card guide-step" id="bind">
+  <h2 class="{{ s.class }}"><span class="step-icon" aria-hidden="true">{{ s.icon }}</span>{{ shell.tr.t("setup-bind-title") }} <span class="status status--{{ s.tone }}">{{ s.status }}</span></h2>
+  <ol><li>{{ shell.tr.t("setup-bind-1") }}</li><li>{{ shell.tr.t("setup-bind-2") }}<pre class="code">/agent bind agent:{{ bind_slug }}</pre></li><li>{{ shell.tr.t("setup-bind-3") }}</li></ol>
+  <p class="muted small">{{ shell.tr.t("setup-bind-who") }}</p>
+</section>
+</div>
+<p class="muted small"><a href="{{ ws_url }}/setup?mode=own">{{ shell.tr.t("bot-shared-own-title") }}</a></p>
+{%- if !checklist.complete() %}
+<div hidden data-setup-progress="{{ ws_url }}/setup/progress" data-done="{{ checklist.poll_done() }}"></div>
+<script src="/console/static/setup.js?v={{ shell.assets }}" defer></script>
+{%- endif %}
+{% endblock %}

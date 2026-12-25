@@ -1,0 +1,14 @@
+{% extends "console/base.html" %}
+{% block title %}{{ head.name }}{% endblock %}
+{% block content %}
+{%- include "console/agent_head.html" %}
+<div class="tab-stack">
+{%- if s.pending.is_empty() %}
+{%- include "console/agent_schedule_list.html" %}
+{%- include "console/agent_proposals.html" %}
+{%- else %}
+{%- include "console/agent_proposals.html" %}
+{%- include "console/agent_schedule_list.html" %}
+{%- endif %}
+</div>
+{% endblock %}

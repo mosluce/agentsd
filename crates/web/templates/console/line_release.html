@@ -1,0 +1,11 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t1("line-release-title", "name", name) }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shell.tr.t1("line-release-title", "name", name) }}</h1></div></div>
+<section class="card narrow">
+<ul class="consequences"><li>{{ shell.tr.t("line-release-consequence-1") }}</li><li>{{ shell.tr.t("line-release-consequence-2") }}</li><li>{{ shell.tr.t("line-release-consequence-3") }}</li></ul>
+<form method="post" action="{{ ws_url }}/line/groups/{{ id }}/release" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+  <div class="btn-row"><button class="btn btn--danger" type="submit">{{ shell.tr.t("line-release-submit") }}</button><a class="btn btn--ghost" href="{{ ws_url }}/line">{{ shell.tr.t("common-cancel") }}</a></div>
+</form>
+</section>
+{% endblock %}

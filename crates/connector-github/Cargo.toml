@@ -1,0 +1,37 @@
+[package]
+name = "agents-connector-github"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+description = "GitHub connector: repos an agent creates in the workspace's own GitHub account (GitHub App)"
+
+[lints]
+workspace = true
+
+[dependencies]
+agents-web.workspace = true
+axum.workspace = true
+rand.workspace = true
+agents-core.workspace = true
+agents-store.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+chrono.workspace = true
+futures.workspace = true
+reqwest.workspace = true
+ring.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+agents-store = { workspace = true, features = ["testing"] }
+agents-core = { workspace = true, features = ["testing"] }
+tempfile.workspace = true
+tokio.workspace = true

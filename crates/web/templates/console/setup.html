@@ -1,0 +1,75 @@
+{% extends "console/base.html" %}
+{% block title %}{{ shell.tr.t("setup-title") }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ shell.tr.t("setup-title") }}</h1><p>{{ shell.tr.t("setup-intro") }}</p></div></div>
+<section class="card" aria-labelledby="setup-h" style="margin-bottom:var(--space-5)">
+  <div class="card-title"><h2 id="setup-h">{{ shell.tr.t("setup-card-title") }}</h2><span class="muted">{{ progress }}</span></div>
+  <progress class="progress" aria-label="{{ progress }}" max="{{ checklist.steps.len() }}" value="{{ checklist.done() }}">{{ checklist.done() }}/{{ checklist.steps.len() }}</progress>
+  {%- include "console/checklist.html" %}
+</section>
+{%- if checklist.complete() %}
+<div class="alerts"><div class="alert alert--success" role="status"><span class="alert-icon" aria-hidden="true">✓</span>
+<div class="alert-body"><p class="alert-title">{{ shell.tr.t("setup-complete-title") }}</p><p>{{ shell.tr.t("setup-complete-body") }}</p></div></div></div>
+{%- endif %}
+<div class="stack-lg">
+{%- let s = step(0) %}
+<section class="card guide-step" id="create">
+  <h2 class="{{ s.class }}"><span class="step-icon" aria-hidden="true">{{ s.icon }}</span>{{ shell.tr.t("setup-create-title") }} <span class="status status--{{ s.tone }}">{{ s.status }}</span></h2>
+  <ol><li>{{ shell.tr.t("setup-create-1") }} <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">{{ shell.tr.t("setup-portal-link") }}<span class="visually-hidden"> {{ shell.tr.t("common-opens-new-tab") }}</span></a></li>
+  <li>{{ shell.tr.t("setup-create-2") }}</li><li>{{ shell.tr.t("setup-create-3") }}</li><li>{{ shell.tr.t("setup-create-4") }}</li></ol>
+</section>
+{%- let s = step(1) %}
+<section class="card guide-step" id="intent">
+  <h2 class="{{ s.class }}"><span class="step-icon" aria-hidden="true">{{ s.icon }}</span>{{ shell.tr.t("setup-intent-title") }} <span class="status status--{{ s.tone }}">{{ s.status }}</span></h2>
+  <ol><li>{{ shell.tr.t("setup-intent-1") }}</li><li>{{ shell.tr.t("setup-intent-2") }}</li></ol>
+  <p class="muted">{{ shell.tr.t("setup-intent-why") }}</p>
+  {%- if registered %}
+  <div class="btn-row"><span>{{ shell.tr.t("bot-intent-label") }}:</span>
+    {%- if intent_on %}<span class="status status--ok">{{ shell.tr.t("bot-intent-on") }}</span>{% else %}<span class="status status--warn">{{ shell.tr.t("bot-intent-off") }}</span>{% endif %}
+    <form method="post" action="{{ ws_url }}/bot/recheck" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><input type="hidden" name="from" value="setup"><button class="btn btn--small" type="submit">{{ shell.tr.t("bot-recheck") }}</button></form></div>
+  {%- endif %}
+</section>
+{%- let s = step(2) %}
+<section class="card guide-step" id="token">
+  <h2 class="{{ s.class }}"><span class="step-icon" aria-hidden="true">{{ s.icon }}</span>{{ shell.tr.t("setup-token-title") }} <span class="status status--{{ s.tone }}">{{ s.status }}</span></h2>
+  <ol><li>{{ shell.tr.t("setup-token-1") }}</li><li>{{ shell.tr.t("setup-token-2") }}</li></ol>
+  {%- if let Some(name) = bot_name %}
+  <p><span class="status status--{{ bot.status_class() }}">{{ bot.label }}</span> <strong>{{ name }}</strong> · <a href="{{ ws_url }}/bot">{{ shell.tr.t("nav-bot") }}</a></p>
+  {%- else %}
+  {%- include "console/token_form.html" %}
+  {%- endif %}
+</section>
+{%- include "console/invite.html" %}
+{%- let s = step(4) %}
+<section class="card guide-step" id="allow">
+  <h2 class="{{ s.class }}"><span class="step-icon" aria-hidden="true">{{ s.icon }}</span>{{ shell.tr.t("setup-allow-title") }} <span class="status status--{{ s.tone }}">{{ s.status }}</span></h2>
+  <p>{{ shell.tr.t("setup-allow-intro") }}</p>
+  {%- if !unallowed.is_empty() %}
+  <h3>{{ shell.tr.t("servers-unallowed-title") }}</h3>
+  <ul style="list-style:none;padding:0">
+  {%- for (id, name) in unallowed %}
+    <li class="danger-row" style="border-color:var(--line)"><p><strong>{{ name }}</strong><br><span class="mono small muted">{{ id }}</span></p>
+    <form method="post" action="{{ ws_url }}/servers" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}"><input type="hidden" name="guild_id" value="{{ id }}"><button class="btn btn--primary btn--small" type="submit">{{ shell.tr.t("servers-allow-submit") }}<span class="visually-hidden"> {{ name }}</span></button></form></li>
+  {%- endfor %}
+  </ul>
+  {%- endif %}
+  <p class="small"><a href="{{ ws_url }}/servers#add">{{ shell.tr.t("servers-add-title") }}</a></p>
+</section>
+{%- let s = step(5) %}
+<section class="card guide-step" id="agent">
+  <h2 class="{{ s.class }}"><span class="step-icon" aria-hidden="true">{{ s.icon }}</span>{{ shell.tr.t("setup-agent-title") }} <span class="status status--{{ s.tone }}">{{ s.status }}</span></h2>
+  <p>{{ shell.tr.t("setup-agent-intro") }}</p>
+  <p><a class="btn" href="{{ ws_url }}/agents/new?from=setup">{{ shell.tr.t("setup-step-agent-action") }}</a></p>
+</section>
+{%- let s = step(6) %}
+<section class="card guide-step" id="bind">
+  <h2 class="{{ s.class }}"><span class="step-icon" aria-hidden="true">{{ s.icon }}</span>{{ shell.tr.t("setup-bind-title") }} <span class="status status--{{ s.tone }}">{{ s.status }}</span></h2>
+  <ol><li>{{ shell.tr.t("setup-bind-1") }}</li><li>{{ shell.tr.t("setup-bind-2") }}<pre class="code">/agent bind agent:{{ bind_slug }}</pre></li><li>{{ shell.tr.t("setup-bind-3") }}</li></ol>
+  <p class="muted small">{{ shell.tr.t("setup-bind-who") }}</p>
+</section>
+</div>
+{%- if live_progress %}
+<div hidden data-setup-progress="{{ ws_url }}/setup/progress" data-done="{{ checklist.poll_done() }}"></div>
+<script src="/console/static/setup.js?v={{ shell.assets }}" defer></script>
+{%- endif %}
+{% endblock %}

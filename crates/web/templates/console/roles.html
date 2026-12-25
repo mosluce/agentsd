@@ -1,0 +1,40 @@
+<section aria-labelledby="roles-h">
+  <h2 id="roles-h">{{ shell.tr.t("roles-title") }}</h2>
+  <p class="muted narrow">{{ shell.tr.t("roles-intro") }}</p>
+  {%- if roles.is_empty() %}
+  <p class="muted">{{ shell.tr.t("roles-empty") }}</p>
+  {%- else %}
+  <div class="table-wrap" style="margin-bottom:var(--space-4)"><table class="table table--stack">
+    <thead><tr><th scope="col">{{ shell.tr.t("roles-col-name") }}</th><th scope="col">{{ shell.tr.t("roles-col-id") }}</th><th scope="col">{{ shell.tr.t("roles-col-server") }}</th><th scope="col"><span class="visually-hidden">{{ shell.tr.t("servers-col-actions") }}</span></th></tr></thead>
+    <tbody>
+    {%- for r in roles %}
+    <tr><th scope="row">{{ shell.tr.t("roles-name-unknown") }}</th><td class="mono" data-label="{{ shell.tr.t("roles-col-id") }}">{{ r.role_id }}</td><td data-label="{{ shell.tr.t("roles-col-server") }}">{{ r.server }}</td>
+      <td class="actions"><form method="post" action="{{ ws_url }}/roles/{{ r.role_id }}/remove" novalidate class="inline"><input type="hidden" name="csrf" value="{{ shell.csrf }}"><button class="btn btn--small" type="submit">{{ shell.tr.t("common-remove") }}<span class="visually-hidden"> {{ r.role_id }}</span></button></form></td></tr>
+    {%- endfor %}
+    </tbody>
+  </table></div>
+  {%- endif %}
+  {%- if !role_servers.is_empty() %}
+  {%- let role_error = errors.get("role_id") %}
+  {%- let role_guild_error = errors.get("role-guild") %}
+  <section class="card narrow" aria-labelledby="role-add-h" style="margin-top:var(--space-5)">
+  <h3 id="role-add-h">{{ shell.tr.t("roles-add-submit") }}</h3>
+  <form method="post" action="{{ ws_url }}/roles" novalidate><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+    <div class="field{% if role_guild_error.is_some() %} field--error{% endif %}">
+      <label for="role-guild">{{ shell.tr.t("roles-col-server") }}</label>
+      {%- if let Some(m) = role_guild_error %}<p class="field-error" id="role-guild-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+      <select class="select" id="role-guild" name="guild_id"{% if role_guild_error.is_some() %} aria-invalid="true" aria-describedby="role-guild-error"{% endif %}>
+        {%- for (id, label) in role_servers %}<option value="{{ id }}"{% if id.as_str() == role_guild_value.as_str() %} selected{% endif %}>{{ label }}</option>{% endfor -%}
+      </select>
+    </div>
+    <div class="field{% if role_error.is_some() %} field--error{% endif %}">
+      <label for="role_id">{{ shell.tr.t("roles-field-id") }}</label>
+      <p class="hint" id="role-hint">{{ shell.tr.t("roles-field-id-hint") }}</p>
+      {%- if let Some(m) = role_error %}<p class="field-error" id="role-error">{{ shell.tr.msg(m) }}</p>{% endif %}
+      <input class="input input--mono input--short" id="role_id" name="role_id" inputmode="numeric" autocomplete="off" value="{{ role_value }}"{% if role_error.is_some() %} aria-invalid="true" aria-describedby="role-hint role-error"{% else %} aria-describedby="role-hint"{% endif %}>
+    </div>
+    <button class="btn" type="submit">{{ shell.tr.t("roles-add-submit") }}</button>
+  </form>
+  </section>
+  {%- endif %}
+</section>

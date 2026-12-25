@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="{{ shell.tr.code() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}{% endblock %} · {{ shell.product }}</title>
+<link rel="stylesheet" href="/console/static/console.css?v={{ shell.assets }}">
+</head>
+<body>
+<a class="skip-link" href="#main">{{ shell.tr.t("common-skip-link") }}</a>
+{%- if let Some(ws) = shell.ws %}
+<div class="app">
+<div class="side">
+  <a class="wordmark" href="/console"><span class="oh">{{ shell.wordmark_head() }}</span>&nbsp;{{ shell.wordmark_tail() }}</a>
+  <details class="menu ws">
+    <summary aria-label="{{ shell.tr.t1("nav-current-workspace", "name", ws.name) }}"><span class="ws-label"><span class="ws-name">{{ ws.name }}</span><span class="ws-role">{{ ws.role }}</span></span></summary>
+    <div class="menu-panel">
+      <div class="menu-meta">{{ shell.tr.t("nav-workspace-switcher") }}</div>
+      <ul>
+        <li><a href="/console/w/{{ ws.id }}" aria-current="true">{{ ws.name }}</a></li>
+        {%- for (id, name) in ws.others %}
+        <li><a href="/console/w/{{ id }}">{{ name }}</a></li>
+        {%- endfor %}
+      </ul>
+      <hr>
+      <ul><li><a href="/console/workspaces/new">+ {{ shell.tr.t("nav-workspace-new") }}</a></li></ul>
+    </div>
+  </details>
+  {%- if !ws.items.is_empty() %}
+  <form class="side-search" method="get" action="/console/w/{{ ws.id }}/search" role="search">
+    <label class="visually-hidden" for="side-search-q">{{ shell.tr.t("search-label") }}</label>
+    <input class="input" type="search" id="side-search-q" name="q" placeholder="{{ shell.tr.t("search-placeholder") }}" autocomplete="off" maxlength="100">
+    <kbd class="side-search-kbd" aria-hidden="true" data-mac="⌘K" hidden>{{ shell.tr.t("search-shortcut") }}</kbd>
+    <button class="visually-hidden" type="submit" tabindex="-1">{{ shell.tr.t("search-submit") }}</button>
+  </form>
+  {%- endif %}
+  {%- if !ws.items.is_empty() %}
+  <nav class="side-nav" aria-label="{{ shell.tr.t("nav-label") }}">
+    <ul class="nav">
+      {%- for item in ws.items %}{% if !item.secondary %}
+      {%- include "console/nav_item.html" %}
+      {%- endif %}{% endfor %}
+    </ul>
+    <div class="nav-sep" role="presentation"></div>
+    <ul class="nav">
+      {%- for item in ws.items %}{% if item.secondary %}
+      {%- include "console/nav_item.html" %}
+      {%- endif %}{% endfor %}
+    </ul>
+  </nav>
+  {%- endif %}
+  <div class="side-foot">
+    {%- if let Some(user) = shell.user %}
+    <details class="menu menu--account">
+      <summary aria-label="{{ shell.tr.t("common-user-menu") }}"><span class="avatar avatar--sm" aria-hidden="true">{{ user.initials }}</span><span class="label">{{ user.name }}</span></summary>
+      <div class="menu-panel">
+        <div class="menu-meta">{{ shell.tr.t1("common-signed-in-as", "name", user.name) }}<br>{{ shell.tr.t1("common-user-id", "id", user.id) }}</div>
+        <hr>
+        <div class="menu-meta">{{ shell.tr.t("common-lang-label") }}</div>
+        {%- include "console/lang_form.html" %}
+        <hr>
+        <a href="/console/account" data-account-link>{{ shell.tr.t("common-account") }}</a>
+        {%- if shell.operator %}<a href="/console/ops" data-ops-link>{{ shell.tr.t("ops-title") }}</a>{% endif %}
+        <form method="post" action="/console/logout"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+          <button type="submit">{{ shell.tr.t("common-sign-out") }}</button></form>
+      </div>
+    </details>
+    {%- else %}
+    <details class="menu">
+      <summary aria-label="{{ shell.tr.t("common-lang-label") }}: {{ shell.lang_name() }}"><span class="label">{{ shell.lang_name() }}</span></summary>
+      <div class="menu-panel">
+        {%- include "console/lang_form.html" %}
+      </div>
+    </details>
+    {%- endif %}
+  </div>
+</div>
+<div class="app-main">
+<main id="main" class="main" tabindex="-1"><div class="main-inner">
+{%- include "console/flash.html" %}
+{% block content %}{% endblock %}
+</div></main>
+<footer class="footer">
+  <a href="{{ shell.docs_url }}">{{ shell.tr.t("common-footer-docs") }}</a>
+  <span>{{ shell.tr.t1("common-footer-version", "version", shell.version) }}</span>
+</footer>
+</div>
+</div>
+{%- if !ws.items.is_empty() %}
+<dialog id="cs-dialog" class="cs-dialog" aria-label="{{ shell.tr.t("search-dialog-label") }}" data-endpoint="/console/w/{{ ws.id }}/search.json" data-empty="{{ shell.tr.t("search-dialog-empty") }}" data-error="{{ shell.tr.t("search-dialog-error") }}">
+  <form method="get" action="/console/w/{{ ws.id }}/search" role="search" class="cs-dialog-form">
+    <input class="input" type="search" id="cs-dialog-q" name="q" maxlength="100" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="cs-dialog-list" aria-label="{{ shell.tr.t("search-label") }}" placeholder="{{ shell.tr.t("search-placeholder") }}">
+    <button class="btn btn--small" type="button" data-close>{{ shell.tr.t("search-dialog-close") }}</button>
+  </form>
+  <ul id="cs-dialog-list" class="cs-dialog-list" role="listbox" aria-label="{{ shell.tr.t("search-results-label") }}"></ul>
+  <p class="cs-dialog-status muted" aria-live="polite"></p>
+  <p class="cs-dialog-help muted">{{ shell.tr.t("search-dialog-help") }}</p>
+</dialog>
+<script src="/console/static/search.js?v={{ shell.assets }}" defer></script>
+{%- endif %}
+{%- else %}
+<header class="topbar">
+  <a class="wordmark" href="/console"><span class="oh">{{ shell.wordmark_head() }}</span>&nbsp;{{ shell.wordmark_tail() }}</a>
+  <span class="spacer"></span>
+  <details class="menu">
+    <summary aria-label="{{ shell.tr.t("common-lang-label") }}: {{ shell.lang_name() }}"><span class="label">{{ shell.lang_name() }}</span></summary>
+    <div class="menu-panel">
+      {%- include "console/lang_form.html" %}
+    </div>
+  </details>
+  {%- if let Some(user) = shell.user %}
+  <details class="menu menu--account">
+    <summary aria-label="{{ shell.tr.t("common-user-menu") }}"><span class="avatar avatar--sm" aria-hidden="true">{{ user.initials }}</span><span class="label">{{ user.name }}</span></summary>
+    <div class="menu-panel">
+      <div class="menu-meta">{{ shell.tr.t1("common-signed-in-as", "name", user.name) }}<br>{{ shell.tr.t1("common-user-id", "id", user.id) }}</div>
+      <hr>
+      <a href="/console/account" data-account-link>{{ shell.tr.t("common-account") }}</a>
+        {%- if shell.operator %}<a href="/console/ops" data-ops-link>{{ shell.tr.t("ops-title") }}</a>{% endif %}
+      <form method="post" action="/console/logout"><input type="hidden" name="csrf" value="{{ shell.csrf }}">
+        <button type="submit">{{ shell.tr.t("common-sign-out") }}</button></form>
+    </div>
+  </details>
+  {%- endif %}
+</header>
+<main id="main" class="center-page" tabindex="-1">
+{%- include "console/flash.html" %}
+{% block center %}{% endblock %}
+</main>
+<footer class="footer">
+  <a href="{{ shell.docs_url }}">{{ shell.tr.t("common-footer-docs") }}</a>
+  <span>{{ shell.tr.t1("common-footer-version", "version", shell.version) }}</span>
+</footer>
+{%- endif %}
+</body>
+</html>

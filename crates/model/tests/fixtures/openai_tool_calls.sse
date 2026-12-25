@@ -1,0 +1,42 @@
+event: response.created
+data: {"type":"response.created","response":{"id":"resp_fixture_1","object":"response","created_at":1762230000,"status":"in_progress","error":null,"incomplete_details":null,"instructions":null,"model":"gpt-6.1-sol","output":[],"parallel_tool_calls":true,"previous_response_id":null,"store":false,"tool_choice":"auto","tools":[],"usage":null},"sequence_number":0}
+
+event: response.output_item.added
+data: {"type":"response.output_item.added","output_index":0,"item":{"id":"rs_1","type":"reasoning","summary":[]},"sequence_number":1}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":0,"item":{"id":"rs_1","type":"reasoning","summary":[],"encrypted_content":"gAAAAB-fixture-opaque-reasoning","status":"completed"},"sequence_number":2}
+
+event: response.output_item.added
+data: {"type":"response.output_item.added","output_index":1,"item":{"id":"fc_1","type":"function_call","status":"in_progress","call_id":"call_A","name":"bash","arguments":""},"sequence_number":3}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","item_id":"fc_1","output_index":1,"delta":"{\"command\":\"l","sequence_number":4}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","item_id":"fc_1","output_index":1,"delta":"s /workspace\"}","sequence_number":5}
+
+event: response.function_call_arguments.done
+data: {"type":"response.function_call_arguments.done","item_id":"fc_1","output_index":1,"arguments":"{\"command\":\"ls /workspace\"}","sequence_number":6}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":1,"item":{"id":"fc_1","type":"function_call","status":"completed","call_id":"call_A","name":"bash","arguments":"{\"command\":\"ls /workspace\"}"},"sequence_number":7}
+
+event: response.output_item.added
+data: {"type":"response.output_item.added","output_index":2,"item":{"id":"fc_2","type":"function_call","status":"in_progress","call_id":"call_B","name":"str_replace_based_edit_tool","arguments":""},"sequence_number":8}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","item_id":"fc_2","output_index":2,"delta":"{\"command\":\"view\",\"path\"","sequence_number":9}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","item_id":"fc_2","output_index":2,"delta":":\"/workspace/notes.txt\"}","sequence_number":10}
+
+event: response.function_call_arguments.done
+data: {"type":"response.function_call_arguments.done","item_id":"fc_2","output_index":2,"arguments":"{\"command\":\"view\",\"path\":\"/workspace/notes.txt\"}","sequence_number":11}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":2,"item":{"id":"fc_2","type":"function_call","status":"completed","call_id":"call_B","name":"str_replace_based_edit_tool","arguments":"{\"command\":\"view\",\"path\":\"/workspace/notes.txt\"}"},"sequence_number":12}
+
+event: response.completed
+data: {"type":"response.completed","response":{"id":"resp_fixture_1","object":"response","created_at":1762230000,"status":"completed","error":null,"incomplete_details":null,"instructions":null,"model":"gpt-6.1-sol","output":[{"id":"rs_1","type":"reasoning","summary":[],"encrypted_content":"gAAAAB-fixture-opaque-reasoning","status":"completed"},{"id":"fc_1","type":"function_call","status":"completed","call_id":"call_A","name":"bash","arguments":"{\"command\":\"ls /workspace\"}"},{"id":"fc_2","type":"function_call","status":"completed","call_id":"call_B","name":"str_replace_based_edit_tool","arguments":"{\"command\":\"view\",\"path\":\"/workspace/notes.txt\"}"}],"parallel_tool_calls":true,"previous_response_id":null,"store":false,"tool_choice":"auto","tools":[],"usage":{"input_tokens":500,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":60,"output_tokens_details":{"reasoning_tokens":20},"total_tokens":560}},"sequence_number":13}
+
