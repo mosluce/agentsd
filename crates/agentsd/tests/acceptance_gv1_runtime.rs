@@ -239,9 +239,10 @@ fn engine_runtimes() -> Option<String> {
         ])
         .output()
         .ok()?;
-    out.status
-        .success()
-        .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
+    // Some CLI versions (28.0.4) exit 0 with no runtimes when the engine is
+    // unreachable; a real engine always has at least one.
+    let runtimes = String::from_utf8_lossy(&out.stdout).into_owned();
+    (out.status.success() && !runtimes.trim().is_empty()).then_some(runtimes)
 }
 
 #[test]
