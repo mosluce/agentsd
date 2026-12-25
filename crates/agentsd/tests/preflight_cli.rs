@@ -174,7 +174,7 @@ async fn snapshot(dir: &Path, key_byte: u8) -> PathBuf {
 /// True when no Docker engine answers.
 fn skip_without_docker() -> bool {
     let up = Command::new("docker")
-        .args(["info", "--format", "{{.ServerVersion}}"])
+        .args(["version", "--format", "{{.Server.Version}}"])
         .output()
         .is_ok_and(|o| o.status.success());
     if up {

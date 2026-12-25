@@ -1297,7 +1297,7 @@ const TOOL_IMAGE: &str = "agents-tools:dev";
 
 fn docker_available() -> bool {
     Command::new("docker")
-        .args(["info", "--format", "{{.ServerVersion}}"])
+        .args(["version", "--format", "{{.Server.Version}}"])
         .output()
         .is_ok_and(|o| o.status.success())
 }

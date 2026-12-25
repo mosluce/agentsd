@@ -33,7 +33,7 @@ const MARKER: &str = "alpha-private-marker-5e7d1c";
 
 fn docker_available() -> bool {
     Command::new("docker")
-        .args(["info", "--format", "{{.ServerVersion}}"])
+        .args(["version", "--format", "{{.Server.Version}}"])
         .output()
         .is_ok_and(|o| o.status.success())
 }

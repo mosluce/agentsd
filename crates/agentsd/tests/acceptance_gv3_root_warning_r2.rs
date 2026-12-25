@@ -83,7 +83,7 @@ impl Drop for Cleanup {
 /// `AGENTS_TEST_REQUIRE_DOCKER=1` (set by `scripts/test-linux.sh`).
 fn skip_without_docker() -> bool {
     let up = std::process::Command::new("docker")
-        .args(["info", "--format", "{{.ServerVersion}}"])
+        .args(["version", "--format", "{{.Server.Version}}"])
         .output()
         .is_ok_and(|o| o.status.success());
     if up {

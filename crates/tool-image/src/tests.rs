@@ -1469,7 +1469,7 @@ mod docker {
     /// panics instead with `AGENTS_TEST_REQUIRE_DOCKER=1` (Lima).
     fn skip_without_docker() -> bool {
         let up = Command::new("docker")
-            .args(["info", "--format", "{{.ServerVersion}}"])
+            .args(["version", "--format", "{{.Server.Version}}"])
             .output()
             .is_ok_and(|o| o.status.success());
         if up {

@@ -1467,7 +1467,7 @@ async fn t4_workspaces_are_disjoint_and_a_tool_run_of_a_cannot_reach_b() {
 
 fn docker_available() -> bool {
     std::process::Command::new("docker")
-        .args(["info", "--format", "{{.ServerVersion}}"])
+        .args(["version", "--format", "{{.Server.Version}}"])
         .output()
         .is_ok_and(|o| o.status.success())
 }
