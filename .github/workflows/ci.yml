@@ -9,6 +9,7 @@ on:
     paths-ignore: ['openspec/**']
   pull_request:
     paths-ignore: ['openspec/**']
+  workflow_dispatch:
 
 # A newer push to the same PR / branch cancels the superseded run.
 # Fork pull requests run here once the repository is public, so the token
@@ -31,6 +32,7 @@ jobs:
     # GitHub-hosted only. Never use a self-hosted runner here: anyone can open
     # a pull request that runs code on it.
     runs-on: ubuntu-24.04
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       - name: Free disk space

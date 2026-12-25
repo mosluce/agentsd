@@ -21,7 +21,7 @@ const MAX_RESULT_BYTES: usize = 100 * 1024;
 
 fn docker_available() -> bool {
     Command::new("docker")
-        .args(["info", "--format", "{{.ServerVersion}}"])
+        .args(["version", "--format", "{{.Server.Version}}"])
         .output()
         .is_ok_and(|o| o.status.success())
 }

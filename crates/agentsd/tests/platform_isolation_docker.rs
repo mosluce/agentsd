@@ -34,7 +34,7 @@ const MARKER_A: &str = "workspace-marker-of-agent-a-7c1e";
 
 fn docker_available() -> bool {
     Command::new("docker")
-        .args(["info", "--format", "{{.ServerVersion}}"])
+        .args(["version", "--format", "{{.Server.Version}}"])
         .output()
         .is_ok_and(|o| o.status.success())
 }
